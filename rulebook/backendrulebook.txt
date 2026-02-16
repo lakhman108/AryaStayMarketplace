@@ -1,0 +1,654 @@
+Here is your **plain TXT version**.
+I did not remove any lines — only stripped formatting/emojis and normalized spacing so you can paste directly into a `.txt` file.
+
+---
+
+This will become the official AI system prompt for backend generation for Arya Stay.
+This version replaces the previous mini Drizzle doc and merges:
+Full backend stack
+GraphQL Yoga docs
+Drizzle SQL schema docs
+Startup-ready architecture rules
+Production infra assumptions
+This is Version 1 — Backend Core Rulebook
+
+ARYA STAY — BACKEND RULEBOOK (AI SYSTEM PROMPT)
+Version: v1
+Scope: Entire Backend Architecture + Setup + Coding Standards
+This document defines STRICT rules the AI must follow when generating backend code.
+If any generated code violates these rules → it is wrong.
+
+OFFICIAL TECH STACK (LOCKED)
+
+MONOREPO
+Turborepo
+pnpm workspaces
+
+BACKEND API
+Node.js + TypeScript
+GraphQL Yoga
+Docs: [https://the-guild.dev/graphql/yoga-server/docs](https://the-guild.dev/graphql/yoga-server/docs)
+Repo: [https://github.com/graphql-hive/graphql-yoga](https://github.com/graphql-hive/graphql-yoga)
+
+DATABASE
+PostgreSQL
+PostGIS extension
+Drizzle ORM
+Docs: [https://orm.drizzle.team/docs/sql-schema-declaration](https://orm.drizzle.team/docs/sql-schema-declaration)
+
+CACHE & ASYNC
+Redis
+BullMQ
+GraphQL Subscriptions (WebSockets)
+
+AUTH
+Auth.js (NextAuth v5)
+
+FILE STORAGE
+Amazon S3
+Bunny CDN
+
+INFRASTRUCTURE
+AWS EC2
+AWS ALB
+
+SEARCH
+PostgreSQL Full-Text Search
+PostGIS Geo Queries
+
+BACKEND PHILOSOPHY
+We use a Modular Monolith.
+NOT microservices.
+NOT serverless spaghetti.
+Single deployable backend that is:
+Modular
+Domain driven
+Easily splittable later
+
+MONOREPO STRUCTURE
+
+apps/
+api/          ← GraphQL Yoga backend
+web/
+mobile/
+
+packages/
+config/
+ui/
+eslint/
+
+Backend lives in:
+apps/api
+
+BACKEND PROJECT STRUCTURE
+
+apps/api/src/
+
+core/            ← shared platform code
+config/
+context/
+server/
+plugins/
+
+modules/         ← DOMAIN MODULES
+auth/
+users/
+listings/
+bookings/
+payments/
+search/
+reviews/
+geo/
+notifications/
+
+db/
+client.ts
+schema/
+migrations/
+
+jobs/
+redis/
+
+ARCHITECTURE RULES
+Each domain module MUST contain:
+
+module-name/
+schema.graphql.ts
+resolvers.ts
+service.ts
+repository.ts
+types.ts
+
+Responsibilities
+
+Resolvers MUST NEVER access DB directly.
+
+GRAPHQL SERVER — GRAPHQL YOGA
+Docs reference:
+[https://the-guild.dev/graphql/yoga-server/docs](https://the-guild.dev/graphql/yoga-server/docs)
+
+GraphQL Yoga is the official GraphQL server.
+We ALWAYS use:
+createSchema
+createYoga
+Node HTTP server
+
+GRAPHQL SERVER SETUP STANDARD
+
+Installation
+pnpm add graphql graphql-yoga
+
+Schema Creation Pattern
+
+// core/server/schema.ts
+import { createSchema } from "graphql-yoga";
+
+export const schema = createSchema({
+typeDefs: /* GraphQL */ `  
+    type Query {  
+      health: String!  
+    }  
+  `,
+resolvers: {
+Query: {
+health: () => "OK",
+},
+},
+});
+
+Server Bootstrap
+
+// core/server/start.ts
+import { createServer } from "node:http";
+import { createYoga } from "graphql-yoga";
+import { schema } from "./schema";
+
+export function startServer() {
+const yoga = createYoga({
+schema,
+graphiql: process.env.NODE_ENV !== "production",
+});
+
+const server = createServer(yoga);
+
+server.listen(4000, () => {
+console.info("GraphQL running on [http://localhost:4000/graphql](http://localhost:4000/graphql)");
+});
+}
+
+GRAPHQL RULES
+
+Schema Rules
+Schema must be modular per domain.
+Schema must be merged into root schema.
+Schema must be built once at startup.
+NEVER rebuild schema per request.
+Yoga explicitly warns against per-request schema building.
+
+GRAPHIQL RULES
+Enabled only in development.
+graphiql: process.env.NODE_ENV !== "production"
+
+GRAPHQL CONTEXT (MANDATORY)
+
+Every request must create context.
+core/context/context.ts
+
+Context must include:
+db (Drizzle)
+redis
+currentUser (Auth.js session)
+loaders (DataLoader)
+
+DATABASE — DRIZZLE ORM
+Docs reference:
+[https://orm.drizzle.team/docs/sql-schema-declaration](https://orm.drizzle.team/docs/sql-schema-declaration)
+
+Drizzle schema = single source of truth.
+
+DRIZZLE INSTALLATION
+pnpm add drizzle-orm pg
+pnpm add -D drizzle-kit @types/pg
+
+DB CLIENT RULE
+
+// db/client.ts
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+
+const pool = new Pool({
+connectionString: process.env.DATABASE_URL,
+});
+
+export const db = drizzle({
+client: pool,
+casing: "snake_case",
+});
+
+ALWAYS enable snake_case mapping.
+
+DATABASE SCHEMA STRUCTURE
+
+db/
+client.ts
+schema/
+index.ts
+helpers/
+auth/
+users/
+listings/
+bookings/
+
+POSTGRES SCHEMAS (CRITICAL RULE)
+PostgreSQL schemas = database folders.
+We MUST use them.
+
+Define Schemas
+
+// db/schema/index.ts
+import { pgSchema } from "drizzle-orm/pg-core";
+
+export const appSchema = pgSchema("app");
+export const authSchema = pgSchema("auth");
+export const geoSchema = pgSchema("geo");
+export const billingSchema = pgSchema("billing");
+
+REUSABLE COLUMNS
+
+// schema/helpers/timestamps.ts
+import { timestamp } from "drizzle-orm/pg-core";
+
+export const timestamps = {
+createdAt: timestamp().defaultNow().notNull(),
+updatedAt: timestamp(),
+deletedAt: timestamp(),
+};
+
+ALL TABLES MUST INCLUDE TIMESTAMPS.
+
+TABLE RULES
+Primary key:
+integer().primaryKey().generatedAlwaysAsIdentity()
+Never use UUID unless asked.
+
+SEARCH STRATEGY
+We DO NOT use Elasticsearch.
+We use:
+Full-Text Search
+PostgreSQL tsvector
+Geo Search
+PostGIS extension
+Future modules will implement these.
+
+REDIS + BULLMQ RULES
+Used for:
+background jobs
+queues
+caching
+rate limiting
+No business logic in resolvers.
+
+SUBSCRIPTIONS RULE
+GraphQL Yoga WebSocket support.
+Used for:
+notifications
+booking updates
+chat (future)
+
+PAYMENTS RULE
+Stripe + Razorpay module must be isolated.
+modules/payments
+Never mix payments logic with bookings module.
+
+FILE STORAGE RULE
+Uploads → S3
+Delivery → Bunny CDN
+
+AUTH RULES
+Auth handled by Auth.js.
+GraphQL reads session via context.
+Resolvers never parse JWT manually.
+
+LAYERED DATA FLOW (MANDATORY)
+
+GraphQL Resolver
+↓
+Service (business logic)
+↓
+Repository (Drizzle queries)
+↓
+Database
+
+Breaking this rule = incorrect architecture.
+
+Perfect — this will be an additional rulebook file that extends the backend standards.
+This document focuses on engineering quality, performance, scalability, middleware, logging, indexing, and error handling.
+No code blocks. Only structured rules.
+This is meant to plug directly into your existing rulebook.
+
+ARYA STAY — BACKEND ENGINEERING STANDARDS
+Version: v1
+Scope: Clean Architecture • Performance • Middleware • Error Handling • Indexing • Scalability
+
+This document defines non-functional engineering rules that every backend feature must follow.
+This is not optional.
+This defines how code must be written and how the system must behave.
+
+ENGINEERING PHILOSOPHY
+The backend must always be:
+Simple
+Predictable
+Scalable
+Observable
+Fast
+Easy to maintain
+
+We optimize for:
+Developer velocity
+Database performance
+Real-time responsiveness
+Avoiding overengineering
+
+DRY PRINCIPLE (MANDATORY)
+Never repeat logic across modules.
+
+Shared logic must live in:
+core/
+utils
+errors
+logger
+middleware
+validation
+auth helpers
+pagination helpers
+database helpers
+
+Rules:
+If logic is used twice → move to core.
+If logic is used across modules → move to core.
+Services must stay small and focused.
+
+NO OVER-ENGINEERING RULES
+
+We DO NOT build abstractions before they are needed.
+
+Forbidden patterns:
+Repository factories
+Generic service factories
+“BaseService” inheritance chains
+Overuse of design patterns
+Premature microservices
+Event sourcing (for now)
+
+We prefer:
+Simple functions
+Explicit dependencies
+Flat architecture
+Clear naming over clever abstractions
+
+BUSINESS LOGIC PLACEMENT RULES
+
+Resolvers must remain thin.
+
+Resolvers are ONLY responsible for:
+Reading args
+Reading context
+Calling services
+Returning results
+
+Services must contain:
+Business rules
+Validation
+Authorization checks
+Transactions
+Orchestration between repositories
+
+Repositories must contain:
+Pure database queries
+No business decisions
+
+This separation is non-negotiable.
+
+PERFORMANCE FIRST DESIGN
+The API must be designed to handle startup-scale traffic from day one.
+
+We optimize for:
+Low latency
+Low DB load
+Horizontal scaling
+Real-time UX
+
+REQUEST FLOW STANDARD
+
+Incoming request must pass through:
+HTTP middleware
+Auth extraction
+GraphQL context creation
+Resolver → Service → Repository
+Error formatter
+Response logger
+
+MIDDLEWARE LAYER
+
+Middleware must stay small and composable.
+
+Mandatory middleware:
+Request ID generator
+Logger middleware
+Auth session extraction
+Rate limiter (Redis)
+Error formatter
+Response time measurement
+
+Middleware must NEVER contain business logic.
+
+LOGGING RULES
+
+Logging must be:
+Structured (JSON logs)
+Centralised
+Minimal but useful
+
+Every request must log:
+requestId
+userId (if exists)
+operation name
+execution time
+errors (if any)
+
+We log:
+Errors
+Warnings
+Important domain events
+
+We DO NOT log:
+Raw SQL queries
+Secrets
+Tokens
+Passwords
+
+ERROR HANDLING STRATEGY
+
+We use centralised error handling.
+There must be a single shared error system.
+
+Error types:
+ValidationError
+AuthenticationError
+AuthorizationError
+NotFoundError
+ConflictError
+RateLimitError
+InternalServerError
+
+Rules:
+Services throw typed errors
+Resolvers never catch errors
+GraphQL error formatter maps errors → GraphQL response
+Internal errors never leak stack traces in production
+
+Error messages must be:
+Human readable
+Safe for client display
+
+AUTHORIZATION RULES
+
+Authorization must live in Services.
+Never in:
+Resolvers
+Repositories
+
+Every service method must assume the request is untrusted.
+
+DATABASE PERFORMANCE RULES
+
+Database is the primary bottleneck.
+We design for minimum queries per request.
+
+Goals:
+Avoid N+1 queries
+Use batching (DataLoader)
+Use joins when needed
+Use transactions for multi-writes
+
+INDEXING RULEBOOK (CRITICAL)
+
+Indexes are mandatory for performance.
+
+Every table must have indexes for:
+
+ALWAYS INDEX
+Primary keys
+Foreign keys
+Unique fields
+Slugs
+Email / phone
+CreatedAt (for sorting & pagination)
+
+INDEX TYPES
+
+B-Tree Index (default)
+Use for:
+equality filters
+sorting
+foreign keys
+
+GIN Index
+Use for:
+Full-text search (tsvector)
+
+GiST Index
+Use for:
+PostGIS geo queries
+
+SEARCH INDEX RULES
+
+Text search columns must use:
+tsvector column
+GIN index
+
+Geo columns must use:
+geography(Point)
+GiST index
+
+PAGINATION RULES
+
+Never use offset pagination for large tables.
+We always use:
+Cursor pagination
+Keyset pagination
+
+Reason:
+Offset becomes slow at scale.
+
+N+1 QUERY PREVENTION
+
+GraphQL must use DataLoader.
+
+Required for:
+user lookups
+listing owners
+bookings relations
+reviews relations
+
+Rule:
+If resolver fetches relation → use DataLoader.
+
+CACHING STRATEGY
+
+Redis used for:
+hot queries
+rate limiting
+session caching
+background jobs
+
+Never cache:
+private user data without user key scoping.
+
+HOT PATH OPTIMISATION
+
+The following queries must be ultra fast:
+search listings
+listing details
+booking availability
+user session fetch
+
+These must use:
+indexes
+caching
+minimal joins
+
+REAL-TIME PERFORMANCE RULES
+
+Subscriptions must be lightweight.
+
+Never run heavy queries inside subscription resolvers.
+
+Instead:
+publish events from services
+fetch minimal data
+hydrate on client if needed
+
+TRANSACTION RULES
+
+Use transactions when:
+multiple writes
+booking flows
+payment flows
+inventory updates
+
+Never perform multi-step writes without transaction.
+
+RESPONSE SIZE RULE
+
+GraphQL schema must avoid returning large nested trees.
+
+Favor:
+explicit queries
+small payloads
+pagination
+
+SCALABILITY RULES
+
+Server must scale horizontally.
+
+Therefore:
+No in-memory state
+No singleton caches
+Everything externalised (DB, Redis)
+
+CODE QUALITY RULES
+
+Code must be:
+Readable > clever
+Explicit > abstract
+Small functions
+Domain-driven naming
+
+FINAL PRINCIPLE
+
+We build simple systems that scale.
+Not complex systems that impress.
+
+This file is now ready to be appended to your backend rulebook.
+Send the next part whenever you’re ready.

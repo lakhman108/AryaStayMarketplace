@@ -1,0 +1,1370 @@
+---
+
+GraphQL Best Practices
+
+Introduction
+The GraphQL specification is intentionally silent on a handful of important issues facing APIs such as dealing with the network, authorization, and pagination. This doesn’t mean that there aren’t solutions for these issues when using GraphQL; it simply means they are outside the description of what GraphQL is and are instead considered common practice.
+The articles in this section should not be taken as absolute rules. In some cases, they may be ignored in favor of other approaches. Some articles introduce philosophy developed within Facebook around designing and deploying GraphQL services, while others provide tactical suggestions for solving common problems such as serving over HTTP and performing authorization.
+
+Lessons in this Section
+Lesson 1 — Thinking in Graphs
+Model your business domain as a graph.
+Lesson 2 — Serving over HTTP
+Handle GraphQL requests on HTTP servers.
+Lesson 3 — Authorization
+Delegate authorization logic to the business logic layer.
+Lesson 4 — Pagination
+Allow clients to traverse lists of objects with a consistent field pagination model.
+Lesson 5 — Schema Design
+Design and evolve a type system over time without versions.
+Lesson 6 — Global Object Identification
+Consistent object access enables simple caching and object lookups.
+Lesson 7 — Caching
+Provide object identifiers so clients can build rich caches.
+Lesson 8 — Performance
+Optimize the execution and delivery of GraphQL responses.
+Lesson 9 — Security
+Protect GraphQL APIs from malicious operations.
+Lesson 10 — Common Errors
+Learn about common graphql-http errors and how to debug them.
+
+=======================================================================
+
+Thinking in Graphs
+
+It’s Graphs All the Way Down¹
+With GraphQL, you model your business domain as a graph.
+Graphs are powerful tools for modeling many real-world phenomena because they resemble natural mental models and verbal descriptions of underlying processes. With GraphQL, you model your business domain as a graph by defining a schema. Within the schema, you define different types of nodes and how they connect and relate to one another.
+On the client, this creates a pattern similar to Object-Oriented Programming, where types reference other types. On the server, GraphQL only defines the interface, which gives the freedom to use it with any backend, whether new or legacy.
+
+Shared Language
+Naming things is a hard but important part of building intuitive APIs.
+Think of your GraphQL schema as an expressive shared language for your team and your users. To build a good schema, examine the everyday language used to describe the business.
+
+Example description of an email application:
+A user can have multiple email accounts
+Each email account has an address, inbox, drafts, deleted items, and sent items
+Each email has a sender, receive date, subject, and body
+Users cannot send an email without a recipient address
+
+Naming things is difficult but essential for building intuitive APIs. Teams should develop a shared understanding of business domain rules and choose intuitive, durable names for nodes and relationships in the GraphQL schema.
+
+Example Queries
+
+Fetch the number of unread emails in the inbox for all accounts
+{
+accounts {
+inbox {
+unreadEmailCount
+}
+}
+}
+
+Fetch preview information for the first 20 drafts in the main account
+{
+mainAccount {
+drafts(first: 20) {
+...previewInfo
+}
+}
+}
+
+fragment previewInfo on Email {
+subject
+bodyPreviewSentence
+}
+
+Business Logic Layer
+Your business logic layer should act as the single source of truth for enforcing business domain rules.
+Where should business logic be defined? Where should validation and authorization checks be performed? The answer is inside a dedicated business logic layer.
+All entry points into the system (REST, GraphQL, and RPC) should be processed with the same validation, authorization, and error-handling rules.
+
+Working with Legacy Data
+Prefer building a GraphQL schema that describes how clients use the data, rather than mirroring the legacy database schema.
+Sometimes legacy data sources do not perfectly reflect how clients consume the data. In these cases, build a GraphQL schema that describes how clients use the data instead of mirroring the database structure.
+Build the schema to express how rather than what, allowing implementation details to evolve without breaking the interface for older clients.
+
+One Step at a Time
+Get validation and feedback more frequently.
+Do not try to model the entire business domain at once. Instead, build only the part of the schema needed for a single scenario at a time. Gradually expanding the schema provides faster validation and feedback and helps guide the solution.
+
+Footnotes
+“Turtles all the way down” is an expression of the problem of infinite regress.
+
+=======================================================================
+
+Serving over HTTP
+
+Respond to GraphQL requests using an HTTP server
+The GraphQL specification does not require particular client-server protocols when sending API requests and responses, but HTTP is the most common choice because of its ubiquity. This page reviews key guidelines to follow when setting up a GraphQL server to operate over HTTP.
+These guidelines apply only to stateless query and mutation operations. For transport protocols that support subscriptions, refer to the Subscriptions page.
+The recommendations align with the GraphQL-over-HTTP specification currently in development. Although not finalized, this draft acts as a single source of truth for client and library maintainers describing how to expose and consume a GraphQL API using HTTP. Adherence is not mandatory, but most implementations are moving toward these standards to maximize interoperability.
+
+API Endpoint
+HTTP is commonly associated with REST, which uses resources as its core concept. GraphQL instead models an entity graph. Entities are not identified by URLs. A GraphQL server operates on a single URL endpoint, usually /graphql, and all GraphQL requests for a service should be directed to this endpoint.
+
+Where Authentication Happens
+Most modern web frameworks use a pipeline model where requests pass through middleware. As a request flows through the pipeline, it can be inspected, transformed, modified, or terminated with a response.
+GraphQL should be placed after authentication middleware so that session and user information is available.
+After authentication, the server should not make authorization decisions until GraphQL execution begins. Field-level authorization should be enforced by business logic invoked from resolvers during GraphQL execution, allowing partial responses if authorization errors occur.
+
+Request Format
+
+Headers
+GraphQL clients and servers should support JSON serialization and may support other formats. Clients should indicate supported response media types using the Accept header.
+Clients should include:
+Accept: application/graphql-response+json
+If encoding is not specified, UTF-8 is assumed. The server may respond with an error if the Accept header is missing.
+For compatibility with legacy servers (before Jan 1, 2025), the Accept header should include:
+application/graphql-response+json, application/json
+
+Methods
+A GraphQL HTTP server must handle POST for queries and mutations and may accept GET for queries.
+
+POST Request and Body
+POST requests should set:
+Content-Type: application/json
+
+Body format:
+{
+"query": "...",
+"operationName": "...",
+"variables": { "myVariable": "someValue" },
+"extensions": { "myExtension": "someValue" }
+}
+
+query is required and contains the GraphQL document.
+operationName, variables, and extensions are optional.
+If the Content-Type header is missing, the server should return a 4xx error.
+UTF-8 is assumed if encoding is not specified.
+
+GET Request and Parameters
+For GET requests, the GraphQL document is provided in the query parameter.
+Example:
+[http://myapi/graphql?query={me{name}}](http://myapi/graphql?query={me{name}})
+
+Variables may be sent as a JSON-encoded string in a variables parameter.
+If multiple operations exist, operationName selects which to execute.
+
+Choosing an HTTP Method
+Key considerations:
+Support for HTTP methods depends on the server implementation.
+GET may only be used for queries.
+Mutations must use POST.
+GET may help enable CDN or HTTP caching.
+Long query strings may exceed URL limits.
+Common solution: use persisted or trusted documents so clients send a short identifier instead of full query text.
+
+Response Format
+
+Headers
+Response media type:
+Content-Type: application/graphql-response+json
+Legacy support may use application/json. UTF-8 encoding is assumed if not specified.
+
+Body
+Responses must be JSON:
+{
+"data": { ... },
+"errors": [ ... ],
+"extensions": { ... }
+}
+
+Rules:
+If no errors occur, the errors field must not appear.
+If execution cannot start, errors must appear and data must not appear.
+extensions is optional.
+
+Status Codes
+If data exists and is not null → return 2xx, even if errors exist.
+Validation errors typically return 400.
+Legacy servers using application/json may return 2xx even for failures.
+With application/graphql-response+json, servers should return 4xx/5xx when execution fails.
+
+Server Implementations
+Node.js users can review the list of JavaScript server implementations.
+Servers in other languages are also available.
+
+Recap
+Authenticate before GraphQL validation.
+Authorize inside business logic during execution.
+Use a single /graphql endpoint.
+Support JSON serialization.
+Use Accept header application/graphql-response+json.
+POST is required; GET may be used for queries.
+POST must include Content-Type: application/json.
+Responses contain data and optionally errors.
+Status codes depend on media type and execution result.
+
+---
+
+=======================================================================
+
+File Uploads
+
+Handling File Uploads in GraphQL
+GraphQL was not designed with file uploads in mind. While uploads are technically possible, implementing them requires extending the transport layer and introduces security and reliability risks.
+This guide explains why file uploads via GraphQL are problematic and presents safer alternatives.
+
+Why Uploads Are Challenging
+The GraphQL specification is transport-agnostic and serialization-agnostic, although HTTP and JSON are the most common combination. GraphQL was designed for relatively small client requests and was not built to handle binary data.
+File uploads typically involve binary data such as images and PDFs. Many encodings, including JSON, cannot directly handle binary data.
+One option is encoding binary data as base64 strings inside JSON. However, this is inefficient and unsuitable for larger files because it does not support streaming.
+A more common approach is using multipart/form-data for binary transfers. This approach introduces additional complexity.
+Supporting uploads in GraphQL typically involves community conventions such as the GraphQL multipart request specification. Although widely implemented, developers must carefully avoid introducing security or reliability issues.
+
+Risks to Be Aware Of
+
+Memory Exhaustion from Repeated Variables
+GraphQL allows the same variable to be referenced multiple times. If a file upload variable is reused, the underlying stream may be read multiple times or prematurely drained, causing incorrect behavior or memory exhaustion.
+Safe practice:
+Use trusted documents or validation rules to ensure each upload variable is referenced exactly once.
+
+Stream Leaks on Failed Operations
+GraphQL execution has phases: validation followed by execution. If validation fails or authorization ends execution early, file streams may never be consumed. Servers that buffer these streams may experience memory leaks.
+
+Mitigation strategies:
+Ensure all streams are terminated when the request finishes.
+Consider writing files to temporary storage immediately and passing references (such as filenames) to resolvers.
+Clean temporary storage after request completion regardless of success or failure.
+
+Cross-Site Request Forgery (CSRF)
+multipart/form-data is classified as a “simple request” in the CORS specification and does not trigger a preflight check. Without explicit CSRF protection, servers may accept uploads from malicious origins.
+
+Oversized or Excess Payloads
+Attackers may submit very large uploads or include extra files under unused variable names. Servers that buffer these files can be overwhelmed.
+
+Mitigation strategies:
+Enforce request size limits.
+Reject files not explicitly referenced in the multipart payload map field.
+
+Untrusted File Metadata
+File names, MIME types, and contents must never be trusted.
+
+Mitigation strategies:
+Sanitize filenames to prevent path traversal or injection.
+Verify file types independently of MIME types.
+Validate file contents and watch for format-specific exploits such as zip bombs or malicious PDFs.
+
+Recommendation: Use Signed URLs
+The most secure and scalable approach is avoiding uploads through GraphQL entirely.
+
+Recommended workflow:
+Use a GraphQL mutation to request a signed upload URL from a storage provider (for example, Amazon S3).
+Upload the file directly from the client using the signed URL.
+Submit another mutation to associate the uploaded file with application data, or trigger an automated process (such as AWS Lambda).
+Ensure uploads are retained only briefly so incomplete upload flows cannot exhaust storage. After processing, move files to permanent storage.
+This approach separates responsibilities, protects servers from binary data handling, and aligns with modern web architecture.
+
+If You Still Choose to Support Uploads
+If file uploads must be supported through GraphQL:
+Use a well-maintained implementation of the GraphQL multipart request specification.
+Ensure upload variables are referenced only once.
+Stream uploads to disk or cloud storage instead of buffering in memory.
+Ensure streams are always terminated when the request ends.
+Apply strict request size limits and validate all fields.
+Treat file names, types, and contents as untrusted data.
+
+=======================================================================
+
+Authorization
+
+Delegate authorization logic to the business logic layer
+
+Most APIs need to secure access to certain types of data depending on who requested it, and GraphQL is no different. GraphQL execution should begin after authentication middleware confirms the user’s identity and passes that information to the GraphQL layer.
+After authentication, the system must determine whether the authenticated user is allowed to view the data returned by the fields included in the request. This page explains how a GraphQL schema can support authorization.
+
+Type and Field Authorization
+Authorization is business logic that determines whether a user, session, or context has permission to perform an action or view data.
+
+Example rule:
+Only authors can see their drafts.
+
+Consider the following schema:
+type Post {
+authorId: ID!
+body: String
+}
+
+When a request reaches the server, authentication middleware checks credentials and adds identity information to the GraphQL context object so it is available to all field resolvers.
+
+If a post’s body should only be visible to its author, the authenticated user’s ID must match the post’s authorId.
+
+A naive resolver implementation:
+
+function Post_body(obj, args, context, info) {
+if (context.user && context.user.id === obj.authorId) {
+return obj.body;
+}
+return null;
+}
+
+Problem:
+This logic would need to be duplicated across multiple entry points. If it becomes inconsistent, users could see different data depending on the API used.
+Instead, maintain a single source of truth by placing authorization logic in the business logic layer.
+
+Authorization in the Business Logic Layer
+
+Example business logic implementation:
+
+export const postRepository = {
+getBody({ user, post }) {
+const isAuthor = user?.id === post.authorId;
+return isAuthor ? post.body : null;
+},
+};
+
+Resolver calling business logic:
+
+import { postRepository } from "postRepository";
+
+function resolvePostBody(obj, args, context, info) {
+return postRepository.getBody({
+user: context.user,
+post: obj,
+});
+}
+
+Recommendation:
+Pass a fully hydrated user object to the business logic layer instead of an opaque token or API key. This separates authentication from authorization in the request pipeline.
+
+Using Type System Directives
+
+Authorization should generally live in the business logic layer. If implemented in the GraphQL layer, type system directives may be used.
+
+Example directive:
+
+directive @auth(rule: Rule) on FIELD_DEFINITION
+
+enum Rule {
+IS_AUTHOR
+}
+
+type Post {
+authorId: ID!
+body: String @auth(rule: IS_AUTHOR)
+}
+
+The GraphQL implementation determines how the directive affects execution, but authorization logic should still remain delegated to the business logic layer.
+
+Recap
+Delegate authorization logic to the business logic layer.
+After execution begins, the server determines whether the client is authorized to access requested data.
+Type system directives may be used to apply generalized authorization rules.
+
+---
+
+=======================================================================
+
+Pagination
+
+Traverse lists of objects with a consistent field pagination model
+
+A common use case in GraphQL is traversing relationships between sets of objects. There are multiple ways these relationships can be exposed, offering different capabilities to the client. This page explains how fields may be paginated using a cursor-based connection model.
+
+Plurals
+The simplest way to expose a relationship is a field returning a plural list type.
+
+Example Query
+query {
+hero {
+name
+friends {
+name
+}
+}
+}
+
+Example Response
+{
+"data": {
+"hero": {
+"name": "R2-D2",
+"friends": [
+{ "name": "Luke Skywalker" },
+{ "name": "Han Solo" },
+{ "name": "Leia Organa" }
+]
+}
+}
+}
+
+Slicing
+Clients often want to limit results.
+
+Example
+query {
+hero {
+name
+friends(first: 2) {
+name
+}
+}
+}
+
+Clients may then request the next results. Pagination enables this behavior.
+
+Pagination and Edges
+
+Possible pagination approaches:
+Offset-based: friends(first:2 offset:2)
+ID-based: friends(first:2 after:$friendId)
+Cursor-based: friends(first:2 after:$friendCursor)
+
+Offset-based pagination has performance and consistency issues. Cursor-based pagination is more flexible and stable.
+Cursors should be opaque, often base64 encoded.
+
+To obtain cursors, introduce an edge layer containing both the cursor and the node.
+
+Example Query Using Edges
+query {
+hero {
+name
+friends(first: 2) {
+edges {
+node {
+name
+}
+cursor
+}
+}
+}
+}
+
+Edges can also contain metadata about the relationship (for example, friendship time).
+
+End of List, Counts, and Connections
+
+To know when pagination ends and to obtain connection metadata, return a connection object.
+
+Example Query
+query {
+hero {
+name
+friends(first: 2) {
+totalCount
+edges {
+node {
+name
+}
+cursor
+}
+pageInfo {
+endCursor
+hasNextPage
+}
+}
+}
+}
+
+The PageInfo object may include:
+startCursor
+endCursor
+hasNextPage
+
+Connections may also expose a direct list of nodes to avoid unnecessary edge queries.
+
+Complete Connection Model
+
+This model enables:
+Pagination through lists
+Access to connection metadata (totalCount, pageInfo)
+Access to edge metadata (cursor, relationship data)
+Backend flexibility using opaque cursors
+
+Example Schema
+
+interface Character {
+id: ID!
+name: String!
+friends: [Character]
+friendsConnection(first: Int, after: ID): FriendsConnection!
+appearsIn: [Episode]!
+}
+
+type FriendsConnection {
+totalCount: Int
+edges: [FriendsEdge]
+friends: [Character]
+pageInfo: PageInfo!
+}
+
+type FriendsEdge {
+cursor: ID!
+node: Character
+}
+
+type PageInfo {
+startCursor: ID
+endCursor: ID
+hasNextPage: Boolean!
+}
+
+Example Query
+query {
+hero {
+name
+friendsConnection(first: 2, after: "Y3Vyc29yMQ==") {
+totalCount
+edges {
+node {
+name
+}
+cursor
+}
+pageInfo {
+endCursor
+hasNextPage
+}
+}
+}
+}
+
+Example Response
+{
+"data": {
+"hero": {
+"name": "R2-D2",
+"friendsConnection": {
+"totalCount": 3,
+"edges": [
+{
+"node": { "name": "Han Solo" },
+"cursor": "Y3Vyc29yMg=="
+},
+{
+"node": { "name": "Leia Organa" },
+"cursor": "Y3Vyc29yMw=="
+}
+],
+"pageInfo": {
+"endCursor": "Y3Vyc29yMw==",
+"hasNextPage": false
+}
+}
+}
+}
+}
+
+Connection Specification
+The Relay project provides a formal specification for implementing cursor-based connections, regardless of whether Relay is used.
+
+Recap
+Large list fields should be paginated.
+Cursor-based pagination provides a stable model.
+The Relay cursor connection specification provides a consistent pagination pattern.
+
+=======================================================================
+
+Schema Design
+
+Design and evolve a type system over time without versions
+
+Versioning
+Although a GraphQL service can be versioned like any other API, GraphQL encourages avoiding versioning by enabling continuous schema evolution.
+Most APIs use versioning because when an endpoint returns a fixed data shape, any change may be considered a breaking change. Breaking changes typically require a new version. This creates a tradeoff between releasing new features frequently and maintaining many incremental API versions.
+GraphQL solves this problem differently. GraphQL returns only the data explicitly requested by clients. New capabilities can be added by introducing new types or new fields on existing types without breaking existing clients.
+This leads to the common practice of avoiding breaking changes and serving a versionless API.
+
+Nullability
+Most type systems treat types as non-null by default, with nullable versions explicitly declared. In GraphQL, every field is nullable by default.
+This design accounts for the realities of distributed systems:
+Databases may become unavailable
+Asynchronous actions may fail
+Exceptions may be thrown
+Authorization rules may vary per field
+
+Returning null for a specific field allows the request to succeed partially instead of failing entirely.
+GraphQL also provides non-null types. These guarantee that a field will never return null. If an error occurs while resolving a non-null field, the error propagates upward and the parent field becomes null instead.
+
+When designing a schema:
+Consider potential failure scenarios.
+Decide whether null is an appropriate value for each field.
+Use non-null types when a value must always be present.
+
+Global Object Identification
+
+Consistent object access enables simple caching and object lookups
+
+To allow GraphQL clients to handle caching and data refetching, servers must expose object identifiers in a standardized way.
+Clients must be able to query any object by ID and receive that ID in responses. Objects identified only by ID are called nodes.
+
+Example Query for a Node
+{
+node(id: "4") {
+id
+... on User {
+name
+}
+}
+}
+
+Key ideas:
+The schema provides a node field on the root query.
+Objects conform to a Node interface.
+The id field can be stored and reused for caching and refetching.
+Clients use fragments to fetch additional type-specific fields.
+
+Node Interface
+interface Node {
+id: ID!
+}
+
+Example Implementation
+type User implements Node {
+id: ID!
+name: String!
+}
+
+Specification Overview
+This specification ensures consistency across GraphQL servers. It is based on patterns used by the Relay client but is useful for any client.
+
+Reserved Types
+A compliant server must reserve:
+An interface named Node
+A root query field named node
+
+Node Interface Requirements
+The Node interface must:
+Include exactly one field named id
+Return a non-null ID
+Use a globally unique identifier
+Allow refetching the object using only the ID
+
+Introspection Example for Node Interface
+
+Query
+{
+__type(name: "Node") {
+name
+kind
+fields {
+name
+type {
+kind
+ofType {
+name
+kind
+}
+}
+}
+}
+}
+
+Response
+{
+"__type": {
+"name": "Node",
+"kind": "INTERFACE",
+"fields": [
+{
+"name": "id",
+"type": {
+"kind": "NON_NULL",
+"ofType": {
+"name": "ID",
+"kind": "SCALAR"
+}
+}
+}
+]
+}
+}
+
+Node Root Field
+
+The server must provide a root field named node.
+
+Requirements:
+Returns the Node interface
+Accepts exactly one argument: id: ID!
+Must refetch the same object when provided the ID
+If the object cannot be fetched (for example, deleted or unavailable), the result should be null.
+
+Introspection Example for Node Root Field
+
+Query
+{
+__schema {
+queryType {
+fields {
+name
+type {
+name
+kind
+}
+args {
+name
+type {
+kind
+ofType {
+name
+kind
+}
+}
+}
+}
+}
+}
+}
+
+Response
+{
+"__schema": {
+"queryType": {
+"fields": [
+{
+"name": "node",
+"type": {
+"name": "Node",
+"kind": "INTERFACE"
+},
+"args": [
+{
+"name": "id",
+"type": {
+"kind": "NON_NULL",
+"ofType": {
+"name": "ID",
+"kind": "SCALAR"
+}
+}
+}
+]
+}
+]
+}
+}
+}
+
+Field Stability
+
+If two objects appear in a query with the same Node ID, they must be equal.
+
+Equality rules:
+Scalar fields must return equal values.
+Enum fields must return the same enum value.
+Object fields must be equal recursively.
+
+Example Query Demonstrating Equality
+
+{
+fourNode: node(id: "4") {
+id
+... on User {
+name
+userWithIdOneGreater {
+id
+name
+}
+}
+}
+fiveNode: node(id: "5") {
+id
+... on User {
+name
+userWithIdOneLess {
+id
+name
+}
+}
+}
+}
+
+Example Response
+
+{
+"fourNode": {
+"id": "4",
+"name": "Mark Zuckerberg",
+"userWithIdOneGreater": {
+"id": "5",
+"name": "Chris Hughes"
+}
+},
+"fiveNode": {
+"id": "5",
+"name": "Chris Hughes",
+"userWithIdOneLess": {
+"id": "4",
+"name": "Mark Zuckerberg"
+}
+}
+}
+
+Objects with the same ID must resolve to the same values.
+
+Plural Identifying Root Fields
+
+Example single lookup:
+{
+username(username: "zuck") {
+id
+}
+}
+
+Example response:
+{
+"username": {
+"id": "4"
+}
+}
+
+Example plural lookup:
+{
+usernames(usernames: ["zuck", "moskov"]) {
+id
+}
+}
+
+Example Response
+{
+"usernames": [
+{ "id": "4" },
+{ "id": "6" }
+]
+}
+
+Requirements for plural identifying root fields:
+Must accept a single argument.
+Argument type must be a non-null list of non-nulls (example: [String!]!).
+Return type must be a list of Node objects (or implementations).
+Response list length must match input list length.
+Response order must match input order.
+Servers should allow null entries if an object cannot be fetched.
+
+=======================================================================
+
+Caching
+
+Provide object identifiers so clients can build rich caches
+
+In endpoint-based APIs, clients use HTTP caching to avoid refetching resources and to identify when two resources are the same. The URL acts as a globally unique identifier.
+GraphQL does not provide a URL-like primitive for identifying objects. Therefore, it is a best practice to expose a globally unique identifier for each object so clients can build caches.
+
+Globally Unique IDs
+
+Standardize how objects are identified in a schema.
+A common pattern is reserving a field such as id to act as a globally unique identifier.
+
+Example Query
+
+query {
+starship(id: "3003") {
+id
+name
+}
+droid(id: "2001") {
+id
+name
+friends {
+id
+name
+}
+}
+}
+
+Example Response
+
+{
+"data": {
+"starship": {
+"id": "3003",
+"name": "Imperial shuttle"
+},
+"droid": {
+"id": "2001",
+"name": "R2-D2",
+"friends": [
+{ "id": "1000", "name": "Luke Skywalker" },
+{ "id": "1002", "name": "Han Solo" },
+{ "id": "1003", "name": "Leia Organa" }
+]
+}
+}
+}
+
+The id field becomes a globally unique cache key, similar to a URL in resource-based APIs.
+If the backend already uses globally unique identifiers such as UUIDs, they can be exposed directly. If not, the GraphQL layer may construct one, often by combining the type name with the ID and base64-encoding the result.
+These IDs can also be used with the Node pattern for global object identification.
+
+Compatibility with Existing APIs
+
+If an existing API uses type-specific IDs, introducing globally unique IDs may create integration challenges.
+
+Solution:
+Expose the legacy ID in a separate field.
+
+Benefits:
+GraphQL clients use globally unique IDs.
+Clients integrating with existing APIs can still access the original identifier.
+
+Alternatives
+
+Globally unique IDs are not the only solution.
+Clients ultimately need a way to derive a globally unique identifier for caching. While servers can provide it, clients can also derive identifiers themselves, for example:
+Combine __typename with a type-specific identifier.
+
+In some migrations from existing APIs, changing the meaning of id may cause confusion, which is another reason to consider alternatives.
+
+Recap
+Defining a globally unique ID field enables effective caching in GraphQL APIs.
+
+=======================================================================
+
+Performance
+
+Optimize the execution and delivery of GraphQL responses
+
+GraphQL requests may appear difficult to cache because the API is served through a single endpoint and the requested fields vary per operation. In practice, GraphQL is as cacheable as any API that supports parameterized requests.
+Many techniques can optimize GraphQL performance on the client, server, and transport layers. Many GraphQL libraries include built-in caching features.
+
+Client-Side Caching
+GraphQL clients can implement various caching strategies to improve performance and provide a consistent, responsive user interface.
+
+GET Requests for Queries
+
+GraphQL servers must support POST and may support GET for query operations.
+
+Benefits of GET:
+Requests are typically cacheable by default.
+Enables HTTP caching and CDN usage.
+
+Limitation:
+URL size limits restrict sending large queries.
+
+Solution:
+Use persisted queries or trusted documents so clients send a hash instead of the full query. The server retrieves the full query from storage.
+
+Additional benefit: reduced network payload size.
+
+The N+1 Problem
+
+GraphQL allows each field to have its own resolver. Without optimization, this can cause excessive backend requests.
+
+Example Query
+
+query HeroWithFriends {
+hero {
+name
+friends {
+name
+... on Human {
+starships {
+name
+}
+}
+}
+}
+}
+
+This may produce:
+1 request for hero
+1 request for friends
+N requests for starships
+
+This is the N+1 problem.
+
+Solution:
+Batch requests using tools like DataLoader.
+Combine multiple backend requests into a single query.
+Some GraphQL implementations optimize queries automatically.
+
+Demand Control
+
+Clients may request complex operations that overload servers, intentionally or unintentionally.
+
+Mitigation techniques:
+Paginate list fields
+Limit query depth and breadth
+Analyze query complexity
+
+These techniques are further described in the Security section.
+
+JSON with GZIP
+
+GraphQL responses are typically JSON.
+JSON compresses very well using:
+GZIP
+Deflate
+Brotli
+
+Production servers should enable compression and clients should send:
+Accept-Encoding: gzip
+
+JSON is also familiar and easy to debug.
+
+Performance Monitoring
+
+Monitoring helps maintain API health over time.
+
+Observability tools collect:
+Metrics
+Logs
+Traces
+
+These tools help identify slow fields and errors.
+
+Example tool:
+OpenTelemetry provides vendor-agnostic instrumentation for GraphQL APIs.
+
+Recap
+GET requests support caching and CDN usage.
+Persisted queries reduce payload size.
+Batch and cache backend requests to avoid N+1.
+Limit query complexity and depth.
+Enable GZIP compression.
+Use monitoring tools like OpenTelemetry.
+
+Security
+
+Protect GraphQL APIs from malicious operations
+
+GraphQL APIs must be protected from excessive or malicious operations that could harm server resources or underlying data sources. Many general API security practices apply, but GraphQL also introduces unique considerations.
+
+Transport Layer Security
+GraphQL does not require a specific transport protocol. HTTP is commonly used for queries and mutations, while WebSockets or Server-Sent Events are often used for subscriptions.
+
+Security best practices include:
+Use HTTPS to encrypt data.
+Set request timeouts.
+Ensure sensitive data is cached privately or not cached at all.
+
+Demand Control
+
+Trusted Documents
+For APIs serving first-party clients:
+Maintain an allowlist of approved GraphQL operations.
+Store documents with unique IDs (usually hashes).
+Clients send the document ID instead of the full query.
+Only known operations are executed.
+Trusted documents are persisted documents approved through development workflows.
+This approach is not suitable for public APIs where queries are unknown in advance.
+
+Paginated Fields
+Limit data returned by list fields using pagination.
+
+Example comparison:
+query {
+hero {
+name
+friends {
+name
+}
+friendsConnection(first: 1) {
+edges {
+node {
+name
+}
+}
+}
+}
+}
+
+Pagination limits the amount of data returned in a single request.
+
+Depth Limiting
+
+Deeply nested queries can overload servers.
+
+Example of deep nesting:
+query {
+hero {
+friends {
+friends {
+friends {
+friends {
+name
+}
+}
+}
+}
+}
+}
+
+Mitigation:
+Limit maximum query depth.
+Apply stricter limits for nested lists.
+Use rate limiting or complexity analysis for legitimate deep queries.
+
+Breadth and Batch Limiting
+
+Limit:
+Number of top-level fields.
+Number of field aliases.
+Number of batched operations per request.
+
+Example alias abuse:
+query {
+viewer {
+friends1: friends(limit: 1) { name }
+friends2: friends(limit: 2) { name }
+...
+friends100: friends(limit: 100) { name }
+}
+}
+
+Batching example:
+query NewHopeHero { hero(episode: NEWHOPE) { name } }
+query EmpireHero { hero(episode: EMPIRE) { name } }
+query JediHero { hero(episode: JEDI) { name } }
+
+Implement limits to prevent excessive load.
+
+Rate Limiting
+Rate limiting may be implemented:
+In the network layer.
+In the business logic layer.
+Because GraphQL queries vary in cost, rate limiting is often more effective in the business logic layer.
+
+Query Complexity Analysis
+Assign weights to fields and types to estimate request cost.
+If request cost exceeds limits:
+Reject the request.
+Deduct cost from a client’s request budget.
+Community tools and directives support this technique.
+
+Schema Considerations
+
+Validating and Sanitizing Inputs
+GraphQL validates types, but additional validation may be needed.
+
+Example schema:
+input ReviewInput {
+stars: Int!
+commentary: String
+}
+
+type Mutation {
+createReview(episode: Episode, review: ReviewInput!): Review
+}
+
+Sanitize user input (e.g., HTML in commentary) in the business logic layer.
+Custom scalar types may help express validation rules.
+
+Introspection
+Introspection allows clients to query schema details.
+
+For first-party APIs:
+Consider disabling introspection in production.
+Note: This alone is not sufficient security.
+
+Error Messages
+GraphQL may return helpful validation errors:
+
+query {
+starship(id: 3000) {
+width
+}
+}
+
+Example response:
+{
+"errors": [
+{
+"message": "Cannot query field "width" on type "Starship". Did you mean "id"?"
+}
+]
+}
+
+In production:
+Hide detailed error information.
+Mask execution errors to prevent leaking sensitive data.
+
+Authentication and Authorization
+See the Authorization section for detailed guidance.
+
+Recap
+Apply general transport security practices.
+Use demand control: trusted documents, pagination, depth and breadth limits, and rate limiting.
+Validate and sanitize user input.
+Limit introspection and hide detailed errors.
+Authorization and allowlists provide stronger protection.
+
+=======================================================================
+
+GraphQL Federation
+
+Overview
+GraphQL federation is an architectural pattern for building distributed GraphQL systems. It applies microservices principles to GraphQL, enabling a unified schema composed of multiple independent services.
+Apollo introduced Apollo Federation in 2019, which became widely adopted and influenced the GraphQL ecosystem. The GraphQL Foundation’s Composite Schema Working Group is working toward standardizing federation across implementations.
+
+What is Federation?
+Federation is an approach for organizing distributed systems where independent components collaborate while maintaining autonomy.
+
+Benefits include:
+Distributed responsibility across teams
+Independent scaling of components
+Clear domain boundaries
+Autonomous development and deployment
+Reduced single points of failure
+
+Example analogy: “Login with Google” or “Login with Facebook” allows independent systems to work together while maintaining ownership.
+
+What is Federated GraphQL?
+Federated GraphQL builds a unified schema from multiple independent services called subgraphs.
+
+Example scenario: an e-commerce platform
+
+Separate teams manage:
+Products
+User accounts
+Orders
+
+Each team:
+Defines its own schema
+Deploys independently
+Maintains domain ownership
+Contributes to a unified API
+
+A federated gateway composes these schemas into a single API.
+
+How Federation Works
+
+Key components:
+Subgraphs
+Independent services defining schemas and resolvers.
+
+Example:
+type Product @key(fields: "id") {
+id: ID!
+title: String!
+price: Float!
+inStock: Boolean!
+}
+
+Schema Composition
+Multiple subgraph schemas are merged into a unified schema.
+
+Example unified schema:
+type Query {
+user(id: ID!): User
+}
+
+type User {
+id: ID!
+name: String!
+email: String
+orders: [Order!]!
+}
+
+type Order {
+id: ID!
+products: [Product!]!
+total: Float!
+}
+
+type Product {
+id: ID!
+title: String!
+price: Float!
+inStock: Boolean!
+}
+
+Gateway
+The gateway:
+Provides a single endpoint
+Routes queries to subgraphs
+Assembles responses
+Often provides caching and performance optimizations
+
+Example Query
+query {
+user(id: "123") {
+name
+orders {
+id
+products {
+title
+price
+}
+}
+}
+}
+
+Query resolution:
+Users service → name
+Orders service → orders
+Products service → product data
+The gateway merges results into one response.
+
+Benefits of Federation
+Domain-Driven Development
+Independent teams contribute to a cohesive API.
+
+Service Integrity Protection
+Schema composition detects conflicts between subgraphs.
+
+Scalability and Performance
+Services scale independently.
+
+Single Unified API
+Clients interact with one endpoint and unified schema.
+
+Is Federation Right for You?
+Federation works well for organizations with multiple teams working independently across domains. It aligns with Domain Driven Design (DDD) and supports different technologies and languages.
+
+However, federation introduces complexity and infrastructure requirements:
+Gateway management
+Schema registry
+Operational coordination
+
+Starting with a monolithic GraphQL API and adopting federation later is recommended when necessary.
+
+Examples:
+Meta uses a monolithic GraphQL API.
+Netflix, Expedia, Volvo, and Booking use federation.
+
+Getting Started
+Steps to adopt federation:
+Identify service boundaries.
+Design schemas aligned with domains.
+Implement subgraphs.
+Set up a federation gateway.
+Use a schema registry.
+When migrating from a monolith, treat the existing schema as the first subgraph and gradually decompose.
+
+=======================================================================
+
+Common GraphQL over HTTP Errors
+
+Common HTTP Errors and How to Debug Them
+
+400 Bad Request — Syntax or Parse Errors
+405 Method Not Allowed — Wrong HTTP Method
+500 Internal Server Error — Unexpected Server Failures
+
+GraphQL Errors with 200 OK
+
+Implementation-Specific Status Codes
+415 Unsupported Media Type
+422 Unprocessable Entity
+
+Understanding GraphQL Response Formats
+
+Content-Type: application/graphql-response+json
+
+Client Accept Header
+Accept: application/graphql-response+json, application/json;q=0.9
+
+=======================================================================
+
+How can I improve my GraphQL API performance?
+To make your GraphQL API faster, especially for big queries, break down the responses into smaller parts using pagination. This method is perfect for queries that end in List, like articleList.
+
+Is GraphQL more efficient than REST API?
+Yes, GraphQL tends to be quicker because it avoids making multiple network calls, which is common with REST APIs. Also, developing with GraphQL can be faster compared to REST.
+
+How does GraphQL make APIs more maintainable?
+GraphQL APIs use a single, evolving version. This means apps can always use new features without much hassle. It also leads to cleaner and easier-to-maintain server code.
+
+What is a typical benefit of a client using a GraphQL API over a REST API?
+With REST APIs, you often get back more data than you need. This can slow things down. GraphQL lets you ask for exactly what you want, which can make things run smoother. Also, you can get multiple types of data in one go, which is harder with REST APIs.
+
+Apollo Server: As mentioned, the de facto standard for building robust Node.js GraphQL server instances. It’s packed with features for a scalable GraphQL backend.
+github.com/apollographql/apollo-server
+Choose Apollo if you need a powerful, feature-rich, and enterprise-ready GraphQL ecosystem.
+
+GraphQL Yoga: A modern, lightweight, and fully-featured GraphQL server with excellent performance and built-in support for modern standards. Choose Yoga if you want a fast, flexible, and production-ready GraphQL server aligned with the latest GraphQL over HTTP and streaming specifications.
+
+We choose GraphQL Yoga for this project because it provides a modern, lightweight, and high-performance GraphQL server with first-class support for the latest GraphQL over HTTP standards, streaming, subscriptions, and a simple Node.js integration that fits perfectly with our modular monolith architecture.
