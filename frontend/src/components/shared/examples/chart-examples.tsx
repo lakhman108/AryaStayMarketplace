@@ -8,7 +8,6 @@ import {
     ResponsiveContainer,
     AreaChart,
     Area,
-    BarChart,
     Bar,
     Cell,
     PieChart,
@@ -20,12 +19,11 @@ import {
     PolarRadiusAxis,
     ComposedChart,
     Legend,
-    LineChart,
     Line
 } from 'recharts';
 import { useRef } from 'react';
 import { ExampleSection } from '../example-section';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 

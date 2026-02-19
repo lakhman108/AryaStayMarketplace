@@ -9,10 +9,8 @@ import {
     Github,
     Mail,
     Lock,
-    User,
     ArrowRight,
-    Chrome,
-    Facebook
+    Chrome
 } from 'lucide-react';
 import { ExampleSection } from '../example-section';
 

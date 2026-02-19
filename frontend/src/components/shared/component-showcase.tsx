@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { ComponentSidebar } from './component-sidebar';
 import { ComponentPreview } from './component-preview';
 import componentsData from '@/data/components-data.json';
