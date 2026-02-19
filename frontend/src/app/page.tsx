@@ -40,6 +40,12 @@ export default function Home() {
           >
             Our Services
           </a>
+          <a
+            className="flex h-12 w-full items-center justify-center rounded-lg border border-muted px-8 text-foreground transition-all hover:bg-muted md:w-auto"
+            href="/components"
+          >
+            UI Components
+          </a>
         </div>
         <footer className="w-full pt-8 border-t border-brand-cream/50 text-sm text-muted-foreground flex justify-between">
           <span>&copy; 2026 Arya Stay</span>

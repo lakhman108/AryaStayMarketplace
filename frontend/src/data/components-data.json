@@ -1,0 +1,82 @@
+{
+  "components": [
+    {
+      "id": "button",
+      "name": "Button",
+      "description": "Displays a button with various styles and sizes",
+      "category": "Form"
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "description": "Text input field for forms",
+      "category": "Form"
+    },
+    {
+      "id": "label",
+      "name": "Label",
+      "description": "Form label component",
+      "category": "Form"
+    },
+    {
+      "id": "form",
+      "name": "Form",
+      "description": "Form components with validation",
+      "category": "Form"
+    },
+    {
+      "id": "card",
+      "name": "Card",
+      "description": "Container for content with header, body, and footer",
+      "category": "Layout"
+    },
+    {
+      "id": "dialog",
+      "name": "Dialog",
+      "description": "Modal dialog for important content",
+      "category": "Overlay"
+    },
+    {
+      "id": "sheet",
+      "name": "Sheet",
+      "description": "Slide-out panel from screen edges",
+      "category": "Overlay"
+    },
+    {
+      "id": "dropdown-menu",
+      "name": "Dropdown Menu",
+      "description": "Contextual menu with actions",
+      "category": "Navigation"
+    },
+    {
+      "id": "tabs",
+      "name": "Tabs",
+      "description": "Tabbed interface for content organization",
+      "category": "Navigation"
+    },
+    {
+      "id": "avatar",
+      "name": "Avatar",
+      "description": "User profile image with fallback",
+      "category": "Display"
+    },
+    {
+      "id": "badge",
+      "name": "Badge",
+      "description": "Small status indicator or label",
+      "category": "Display"
+    },
+    {
+      "id": "alert",
+      "name": "Alert",
+      "description": "Displays important messages",
+      "category": "Feedback"
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "description": "Data table with rows and columns",
+      "category": "Data"
+    }
+  ]
+}
