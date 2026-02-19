@@ -9,7 +9,7 @@ interface SEOProps {
 }
 
 const DEFAULT_SEO = {
-    title: 'Arya Stay Marketplace',
+    title: 'Arya Stay',
     description: 'Luxury Living, Anywhere You Go.',
     siteName: 'Arya Stay',
     url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',

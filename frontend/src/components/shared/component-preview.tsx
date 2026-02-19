@@ -13,6 +13,14 @@ import { DropdownMenuExamples } from './examples/dropdown-menu-examples';
 import { SheetExamples } from './examples/sheet-examples';
 import { LabelExamples } from './examples/label-examples';
 import { FormExamples } from './examples/form-examples';
+import { SeoManagementDoc } from './docs/seo-management-doc';
+import { ArchitectureDoc } from './docs/architecture-doc';
+import { EnvironmentSetupDoc } from './docs/environment-setup-doc';
+import { ApiIntegrationDoc } from './docs/api-integration-doc';
+import { ErrorHandlingDoc } from './docs/error-handling-doc';
+import { PerformanceDoc } from './docs/performance-doc';
+import { IconsDoc } from './docs/icons-doc';
+import { BrandGuidelinesDoc } from './docs/brand-guidelines-doc';
 import componentsData from '@/data/components-data.json';
 
 type ComponentPreviewProps = {
@@ -21,12 +29,16 @@ type ComponentPreviewProps = {
 
 export function ComponentPreview({ componentId }: ComponentPreviewProps) {
     const component = componentsData.components.find((c) => c.id === componentId);
+    const documentation = componentsData.documentation.find((d) => d.id === componentId);
 
-    if (!component) {
-        return <div>Component not found</div>;
+    const item = component || documentation;
+
+    if (!item) {
+        return <div>Item not found</div>;
     }
 
-    const renderExample = () => {
+    const renderContent = () => {
+        // Component examples
         switch (componentId) {
             case 'button':
                 return <ButtonExamples />;
@@ -54,19 +66,36 @@ export function ComponentPreview({ componentId }: ComponentPreviewProps) {
                 return <LabelExamples />;
             case 'form':
                 return <FormExamples />;
+            // Documentation pages
+            case 'brand-guidelines':
+                return <BrandGuidelinesDoc />;
+            case 'icons':
+                return <IconsDoc />;
+            case 'seo-management':
+                return <SeoManagementDoc />;
+            case 'architecture':
+                return <ArchitectureDoc />;
+            case 'environment-setup':
+                return <EnvironmentSetupDoc />;
+            case 'api-integration':
+                return <ApiIntegrationDoc />;
+            case 'error-handling':
+                return <ErrorHandlingDoc />;
+            case 'performance':
+                return <PerformanceDoc />;
             default:
-                return <div>No examples available</div>;
+                return <div>No content available</div>;
         }
     };
 
     return (
         <div>
             <div className="mb-8">
-                <h1 className="text-3xl font-bold mb-2">{component.name}</h1>
-                <p className="text-muted-foreground">{component.description}</p>
+                <h1 className="text-3xl font-bold mb-2">{item.name}</h1>
+                <p className="text-muted-foreground">{item.description}</p>
             </div>
 
-            <div className="space-y-8">{renderExample()}</div>
+            <div className="space-y-8">{renderContent()}</div>
         </div>
     );
 }

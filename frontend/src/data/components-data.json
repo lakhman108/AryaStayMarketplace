@@ -78,5 +78,55 @@
       "description": "Data table with rows and columns",
       "category": "Data"
     }
+  ],
+  "documentation": [
+    {
+      "id": "brand-guidelines",
+      "name": "Brand Guidelines",
+      "description": "Visual identity, colors, typography and logo usage",
+      "category": "Documentation"
+    },
+    {
+      "id": "icons",
+      "name": "Icons Library",
+      "description": "Lucide React icons used in the project",
+      "category": "Documentation"
+    },
+    {
+      "id": "seo-management",
+      "name": "SEO Management",
+      "description": "Complete guide to SEO implementation and best practices",
+      "category": "Documentation"
+    },
+    {
+      "id": "architecture",
+      "name": "Architecture",
+      "description": "Project structure and architectural decisions",
+      "category": "Documentation"
+    },
+    {
+      "id": "environment-setup",
+      "name": "Environment Setup",
+      "description": "Environment variables and configuration",
+      "category": "Documentation"
+    },
+    {
+      "id": "api-integration",
+      "name": "API Integration",
+      "description": "API client setup and usage patterns",
+      "category": "Documentation"
+    },
+    {
+      "id": "error-handling",
+      "name": "Error Handling",
+      "description": "Error boundaries and error management",
+      "category": "Documentation"
+    },
+    {
+      "id": "performance",
+      "name": "Performance",
+      "description": "Performance optimization guidelines",
+      "category": "Documentation"
+    }
   ]
 }
