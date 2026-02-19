@@ -1,82 +1,130 @@
 {
   "components": [
     {
+      "id": "dashboard",
+      "name": "Dashboard",
+      "description": "Comprehensive marketplace overview with metrics, analytics, and recent activities",
+      "category": "Pages",
+      "icon": "LayoutDashboard"
+    },
+    {
+      "id": "signin",
+      "name": "Sign In",
+      "description": "Premium user authentication interface with social login options",
+      "category": "Pages",
+      "icon": "LogIn"
+    },
+    {
+      "id": "register",
+      "name": "Registration",
+      "description": "Modern user onboarding and account creation workflow",
+      "category": "Pages",
+      "icon": "UserPlus"
+    },
+    {
+      "id": "charts",
+      "name": "Charts",
+      "description": "Visual data representations including area, pie, radar and composed charts",
+      "category": "Interactions",
+      "icon": "BarChart3"
+    },
+    {
       "id": "button",
       "name": "Button",
       "description": "Displays a button with various styles and sizes",
-      "category": "Form"
+      "category": "Form",
+      "icon": "Square"
     },
     {
       "id": "input",
       "name": "Input",
       "description": "Text input field for forms",
-      "category": "Form"
+      "category": "Form",
+      "icon": "Type"
     },
     {
       "id": "label",
       "name": "Label",
       "description": "Form label component",
-      "category": "Form"
+      "category": "Form",
+      "icon": "Tag"
     },
     {
       "id": "form",
       "name": "Form",
       "description": "Form components with validation",
-      "category": "Form"
+      "category": "Form",
+      "icon": "LayoutList"
     },
     {
       "id": "card",
       "name": "Card",
       "description": "Container for content with header, body, and footer",
-      "category": "Layout"
+      "category": "Layout",
+      "icon": "CreditCard"
     },
     {
       "id": "dialog",
       "name": "Dialog",
       "description": "Modal dialog for important content",
-      "category": "Overlay"
+      "category": "Overlay",
+      "icon": "Maximize2"
     },
     {
       "id": "sheet",
       "name": "Sheet",
       "description": "Slide-out panel from screen edges",
-      "category": "Overlay"
+      "category": "Overlay",
+      "icon": "PanelRight"
     },
     {
       "id": "dropdown-menu",
       "name": "Dropdown Menu",
       "description": "Contextual menu with actions",
-      "category": "Navigation"
+      "category": "Navigation",
+      "icon": "List"
     },
     {
       "id": "tabs",
       "name": "Tabs",
       "description": "Tabbed interface for content organization",
-      "category": "Navigation"
+      "category": "Navigation",
+      "icon": "TableProperties"
     },
     {
       "id": "avatar",
       "name": "Avatar",
       "description": "User profile image with fallback",
-      "category": "Display"
+      "category": "Display",
+      "icon": "UserCircle"
     },
     {
       "id": "badge",
       "name": "Badge",
       "description": "Small status indicator or label",
-      "category": "Display"
+      "category": "Display",
+      "icon": "Award"
     },
     {
       "id": "alert",
       "name": "Alert",
       "description": "Displays important messages",
-      "category": "Feedback"
+      "category": "Feedback",
+      "icon": "AlertCircle"
     },
     {
       "id": "table",
       "name": "Table",
       "description": "Data table with rows and columns",
-      "category": "Data"
+      "category": "Data",
+      "icon": "Table"
+    },
+    {
+      "id": "animations",
+      "name": "Animations",
+      "description": "Professional GSAP animation examples and patterns",
+      "category": "Interactions",
+      "icon": "Zap"
     }
   ],
   "documentation": [
@@ -84,49 +132,57 @@
       "id": "brand-guidelines",
       "name": "Brand Guidelines",
       "description": "Visual identity, colors, typography and logo usage",
-      "category": "Documentation"
+      "category": "Documentation",
+      "icon": "Palette"
     },
     {
       "id": "icons",
       "name": "Icons Library",
       "description": "Lucide React icons used in the project",
-      "category": "Documentation"
+      "category": "Documentation",
+      "icon": "Smile"
     },
     {
       "id": "seo-management",
       "name": "SEO Management",
       "description": "Complete guide to SEO implementation and best practices",
-      "category": "Documentation"
+      "category": "Documentation",
+      "icon": "Globe"
     },
     {
       "id": "architecture",
       "name": "Architecture",
       "description": "Project structure and architectural decisions",
-      "category": "Documentation"
+      "category": "Documentation",
+      "icon": "Component"
     },
     {
       "id": "environment-setup",
       "name": "Environment Setup",
       "description": "Environment variables and configuration",
-      "category": "Documentation"
+      "category": "Documentation",
+      "icon": "Settings2"
     },
     {
       "id": "api-integration",
       "name": "API Integration",
       "description": "API client setup and usage patterns",
-      "category": "Documentation"
+      "category": "Documentation",
+      "icon": "Webhook"
     },
     {
       "id": "error-handling",
       "name": "Error Handling",
       "description": "Error boundaries and error management",
-      "category": "Documentation"
+      "category": "Documentation",
+      "icon": "Bug"
     },
     {
       "id": "performance",
       "name": "Performance",
       "description": "Performance optimization guidelines",
-      "category": "Documentation"
+      "category": "Documentation",
+      "icon": "Zap"
     }
   ]
 }

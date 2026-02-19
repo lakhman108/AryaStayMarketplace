@@ -137,3 +137,22 @@
     @apply bg-background text-foreground;
   }
 }
+@layer utilities {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #D1703644;
+    border-radius: 20px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #D17036;
+  }
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #D17036 transparent;
+  }
+}
