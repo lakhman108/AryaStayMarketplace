@@ -11,11 +11,10 @@ export default function Home() {
     <div className="flex min-h-screen items-center justify-center bg-background font-sans text-foreground">
       <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start shadow-xl rounded-2xl my-8">
         <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          src="/logo-brown.svg"
+          alt="Arya Stay logo"
+          width={180}
+          height={60}
           priority
         />
         <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left pt-12">
