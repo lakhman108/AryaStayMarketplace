@@ -429,3 +429,457 @@ Reusability
 Consistency
 Maintainability
 Readability
+
+
+20. SEO & METADATA RULES (MANDATORY)
+
+All pages must follow Next.js App Router SEO standards.
+
+Every page MUST export metadata using the Next.js Metadata API.
+
+Each page must define:
+
+title
+
+description
+
+canonical URL
+
+OpenGraph metadata
+
+Twitter metadata
+
+Metadata must be generated from a shared helper.
+Never hardcode metadata inside components.
+
+Create shared helper:
+lib/seo.ts
+
+Required features:
+
+metadataBase from NEXT_PUBLIC_APP_URL
+
+canonical URLs for every page
+
+default OpenGraph image (/og.png)
+
+Robots & Sitemap are mandatory.
+
+Create:
+app/robots.ts
+app/sitemap.ts
+
+All marketing pages must include structured data (JSON-LD).
+
+Images must always include alt text.
+
+Use semantic headings:
+Only one H1 per page.
+
+21. ENVIRONMENT & SECRETS RULES
+
+Environment files:
+
+.env.local
+.env.development
+.env.staging
+.env.production
+
+Rules:
+
+NEVER commit any .env file.
+
+NEVER hardcode URLs, tokens, secrets.
+
+All environment variables must be validated at runtime.
+
+Use Zod for validation.
+
+Application MUST crash if env validation fails.
+
+All public variables must use prefix:
+NEXT_PUBLIC_
+
+22. ERROR HANDLING STANDARDS
+
+App Router error boundaries are mandatory.
+
+Create:
+app/error.tsx
+app/not-found.tsx
+
+Never expose raw error messages to users.
+
+API responses must follow standard format:
+
+{
+success: boolean
+data?: T
+error?: string
+}
+
+Services must throw typed errors.
+UI must display user-friendly messages.
+
+23. LOGGING RULES
+
+Console logs are forbidden in production.
+
+Use structured logging library.
+
+Logs must include:
+
+message
+
+level (info, warn, error)
+
+timestamp
+
+Errors must always be logged before being thrown.
+
+Future integration recommended:
+Sentry or similar error monitoring.
+
+24. TESTING STRATEGY (MANDATORY)
+
+Testing stack:
+Unit tests → Vitest
+Component tests → React Testing Library
+E2E tests → Playwright
+
+Coverage targets:
+Services → 80% minimum
+Hooks → 70% minimum
+Critical user flows → E2E required
+
+Test files naming:
+*.test.ts
+*.test.tsx
+
+Tests must run in CI before merge.
+
+25. API LAYER RULES
+
+Never call fetch directly inside components.
+
+All network calls must go through API client layer.
+
+Create:
+lib/api-client.ts
+
+Flow:
+components → hooks → services → api client → API
+
+API calls must:
+
+handle errors
+
+handle auth cookies
+
+return typed responses
+
+26. SECURITY BEST PRACTICES
+
+Mandatory security rules:
+
+Never store tokens in localStorage.
+
+Use HttpOnly cookies for authentication.
+
+Sanitize all user input.
+
+Implement rate limiting on APIs.
+
+Enable security headers (CSP, XSS protection).
+
+Use HTTPS in all environments except local.
+
+Secrets must never appear in client bundle.
+
+27. PERFORMANCE BUDGET
+
+Target metrics:
+
+Lighthouse score ≥ 90
+LCP < 2.5s
+TTFB < 500ms
+
+Mandatory practices:
+
+Use next/image for all images.
+
+Use next/font for fonts.
+
+Lazy load heavy components.
+
+Use dynamic imports where possible.
+
+Avoid unnecessary re-renders.
+
+Use Server Components by default.
+
+Bundle size must be monitored in CI.
+
+28. CI/CD RULES
+
+All pull requests must pass CI before merge.
+
+Pipeline steps:
+
+Install dependencies
+
+Type check
+
+Lint
+
+Run tests
+
+Build project
+
+Merge must be blocked if any step fails.
+
+No direct merge to main branch.
+
+29. DOCUMENTATION RULES
+
+Every project must include:
+
+README.md
+ARCHITECTURE.md
+CONTRIBUTING.md
+
+README must contain:
+
+project setup
+environment variables
+available scripts
+deployment steps
+Architecture doc must describe:
+folder structure
+data flow
+major decisions
+
+---
+
+# 20. SEO & METADATA RULES (MANDATORY)
+
+All pages must follow Next.js App Router SEO standards.
+
+Every page MUST export metadata using the Next.js Metadata API.
+
+Each page must define:
+
+* title
+* description
+* canonical URL
+* OpenGraph metadata
+* Twitter metadata
+
+Metadata must be generated from a shared helper.
+Never hardcode metadata inside components.
+
+Create shared helper:
+lib/seo.ts
+
+Required features:
+
+* metadataBase from NEXT_PUBLIC_APP_URL
+* canonical URLs for every page
+* default OpenGraph image (/og.png)
+
+Robots & Sitemap are mandatory.
+
+Create:
+app/robots.ts
+app/sitemap.ts
+
+All marketing pages must include structured data (JSON-LD).
+
+Images must always include alt text.
+
+Use semantic headings:
+Only one H1 per page.
+
+---
+
+# 21. ENVIRONMENT & SECRETS RULES
+
+Environment files:
+
+.env.local
+.env.development
+.env.staging
+.env.production
+
+Rules:
+
+* NEVER commit any .env file.
+* NEVER hardcode URLs, tokens, secrets.
+* All environment variables must be validated at runtime.
+
+Use Zod for validation.
+
+Application MUST crash if env validation fails.
+
+All public variables must use prefix:
+NEXT_PUBLIC_
+
+---
+
+# 22. ERROR HANDLING STANDARDS
+
+App Router error boundaries are mandatory.
+
+Create:
+app/error.tsx
+app/not-found.tsx
+
+Never expose raw error messages to users.
+
+API responses must follow standard format:
+
+{
+success: boolean
+data?: T
+error?: string
+}
+
+Services must throw typed errors.
+UI must display user-friendly messages.
+
+---
+
+# 23. LOGGING RULES
+
+Console logs are forbidden in production.
+
+Use structured logging library.
+
+Logs must include:
+
+* message
+* level (info, warn, error)
+* timestamp
+
+Errors must always be logged before being thrown.
+
+Future integration recommended:
+Sentry or similar error monitoring.
+
+---
+
+# 24. TESTING STRATEGY (MANDATORY)
+
+Testing stack:
+Unit tests → Vitest
+Component tests → React Testing Library
+E2E tests → Playwright
+
+Coverage targets:
+Services → 80% minimum
+Hooks → 70% minimum
+Critical user flows → E2E required
+
+Test files naming:
+*.test.ts
+*.test.tsx
+
+Tests must run in CI before merge.
+
+---
+
+# 25. API LAYER RULES
+
+Never call fetch directly inside components.
+
+All network calls must go through API client layer.
+
+Create:
+lib/api-client.ts
+
+Flow:
+components → hooks → services → api client → API
+
+API calls must:
+
+* handle errors
+* handle auth cookies
+* return typed responses
+
+---
+
+# 26. SECURITY BEST PRACTICES
+
+Mandatory security rules:
+
+* Never store tokens in localStorage.
+* Use HttpOnly cookies for authentication.
+* Sanitize all user input.
+* Implement rate limiting on APIs.
+* Enable security headers (CSP, XSS protection).
+* Use HTTPS in all environments except local.
+
+Secrets must never appear in client bundle.
+
+---
+
+# 27. PERFORMANCE BUDGET
+
+Target metrics:
+
+Lighthouse score ≥ 90
+LCP < 2.5s
+TTFB < 500ms
+
+Mandatory practices:
+
+* Use next/image for all images.
+* Use next/font for fonts.
+* Lazy load heavy components.
+* Use dynamic imports where possible.
+* Avoid unnecessary re-renders.
+* Use Server Components by default.
+
+Bundle size must be monitored in CI.
+
+---
+
+# 28. CI/CD RULES
+
+All pull requests must pass CI before merge.
+
+Pipeline steps:
+
+1. Install dependencies
+2. Type check
+3. Lint
+4. Run tests
+5. Build project
+
+Merge must be blocked if any step fails.
+
+No direct merge to main branch.
+
+---
+
+# 29. DOCUMENTATION RULES
+
+Every project must include:
+
+README.md
+ARCHITECTURE.md
+CONTRIBUTING.md
+
+README must contain:
+
+* project setup
+* environment variables
+* available scripts
+* deployment steps
+
+Architecture doc must describe:
+
+* folder structure
+* data flow
+* major decisions
+
