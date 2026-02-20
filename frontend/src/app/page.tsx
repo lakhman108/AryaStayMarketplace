@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-brand-off-white text-brand-primary">
       {/* Navigation Header */}
-      <header className="sticky top-0 z-50 w-full border-b border-brand-cream/50 bg-white/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 w-full border-b border-brand-cream/50 bg-white backdrop-blur-md">
         <div className="container mx-auto flex h-20 items-center justify-between px-6">
           <Image
             src="/logo-brown.svg"
@@ -138,7 +138,7 @@ export default function Home() {
                   icon: '✨'
                 }
               ].map((service) => (
-                <Card key={service.title} className="border-brand-cream/50 bg-white transition-all hover:shadow-xl hover:-translate-y-1">
+                <Card key={service.title} className="border-brand-cream/50 bg-white transition-all duration-500 ease-in-out hover:shadow-xl hover:-translate-y-1">
                   <CardContent className="p-8">
                     <div className="text-4xl mb-6">{service.icon}</div>
                     <h4 className="text-xl font-bold mb-3">{service.title}</h4>
