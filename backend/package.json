@@ -1,0 +1,59 @@
+{
+  "name": "graphql-backend",
+  "version": "1.0.0",
+  "description": "Node.js GraphQL Backend with Sequelize ORM",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "dev:nodemon": "nodemon index.js",
+    "migrate": "sequelize-cli db:migrate",
+    "migrate:undo": "sequelize-cli db:migrate:undo",
+    "seed": "sequelize-cli db:seed:all",
+    "test:introspection": "node test-introspection.js"
+  },
+  "keywords": [
+    "graphql",
+    "nodejs",
+    "sequelize"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.996.0",
+    "@aws-sdk/s3-request-presigner": "^3.996.0",
+    "bcrypt": "^5.1.1",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "file-type": "^16.5.4",
+    "google-auth-library": "^10.5.0",
+    "graphql": "^16.9.0",
+    "graphql-scalars": "^1.25.0",
+    "graphql-yoga": "^5.7.0",
+    "heic-convert": "^2.1.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "moment": "^2.30.1",
+    "mysql2": "^3.11.0",
+    "nodemailer": "^8.0.1",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "redis": "^4.7.0",
+    "sequelize": "^6.37.3",
+    "sharp": "^0.34.5",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "sequelize-cli": "^6.6.2"
+  },
+  "overrides": {
+    "bcrypt": "^5.1.1",
+    "tar": "^7.4.3",
+    "@mapbox/node-pre-gyp": "^1.0.11",
+    "minimatch": "^10.0.1"
+  }
+}

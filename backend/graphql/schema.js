@@ -1,0 +1,72 @@
+const { GraphQLSchema, GraphQLObjectType } = require('graphql');
+
+// Import User Queries
+const getAllUsers = require('./queries/user/getAllUsers');
+const getUserById = require('./queries/user/getUserById');
+const getMe = require('./queries/user/getMe');
+
+// Import Property Queries
+const getPropertyProgress = require('./queries/property/getPropertyProgress');
+const getPropertyImages = require('./queries/property/getPropertyImages');
+
+// Import User Mutations
+const register = require('./mutations/user/register');
+const login = require('./mutations/user/login');
+const logout = require('./mutations/user/logout');
+const refreshToken = require('./mutations/user/refreshToken');
+const verifyEmail = require('./mutations/user/verifyEmail');
+const resendVerification = require('./mutations/user/resendVerification');
+const googleAuth = require('./mutations/googleAuth');
+const setPassword = require('./mutations/user/setPassword');
+const updateUser = require('./mutations/user/updateUser');
+const toggleUserStatus = require('./mutations/user/toggleUserStatus');
+const deleteUser = require('./mutations/user/deleteUser');
+
+// Import Property Mutations
+const createPropertyDraft = require('./mutations/property/createPropertyDraft');
+const saveListingStep = require('./mutations/property/saveListingStep');
+const uploadPropertyImage = require('./mutations/property/uploadPropertyImage');
+const deletePropertyImage = require('./mutations/property/deletePropertyImage');
+
+/* ------------------------------------
+  Root Query
+------------------------------------ */
+const RootQuery = new GraphQLObjectType({
+  name: 'RootQueryType',
+  fields: {
+    getAllUsers,
+    getUserById,
+    getMe,
+    getPropertyProgress,
+    getPropertyImages
+  }
+});
+
+/* ------------------------------------
+  Root Mutation
+------------------------------------ */
+const RootMutation = new GraphQLObjectType({
+  name: 'RootMutationType',
+  fields: {
+    register,
+    login,
+    logout,
+    refreshToken,
+    verifyEmail,
+    resendVerification,
+    googleAuth,
+    setPassword,
+    updateUser,
+    toggleUserStatus,
+    deleteUser,
+    createPropertyDraft,
+    saveListingStep,
+    uploadPropertyImage,
+    deletePropertyImage
+  }
+});
+
+module.exports = new GraphQLSchema({
+  query: RootQuery,
+  mutation: RootMutation
+});
