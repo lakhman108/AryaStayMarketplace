@@ -8,6 +8,11 @@ const getMe = require('./queries/user/getMe');
 // Import Property Queries
 const getPropertyProgress = require('./queries/property/getPropertyProgress');
 const getPropertyImages = require('./queries/property/getPropertyImages');
+const getUserPropertyListings = require('./queries/property/getUserPropertyListings');
+const getPropertySpaceDetails = require('./queries/property/getPropertySpaceDetails');
+const getPropertyLocation = require('./queries/property/getPropertyLocation');
+const getPropertyPricing = require('./queries/property/getPropertyPricing');
+const getPropertyHouseRules = require('./queries/property/getPropertyHouseRules');
 
 // Import User Mutations
 const register = require('./mutations/user/register');
@@ -27,6 +32,7 @@ const createPropertyDraft = require('./mutations/property/createPropertyDraft');
 const saveListingStep = require('./mutations/property/saveListingStep');
 const uploadPropertyImage = require('./mutations/property/uploadPropertyImage');
 const deletePropertyImage = require('./mutations/property/deletePropertyImage');
+const updateProperty = require('./mutations/property/updateProperty');
 
 /* ------------------------------------
   Root Query
@@ -38,7 +44,12 @@ const RootQuery = new GraphQLObjectType({
     getUserById,
     getMe,
     getPropertyProgress,
-    getPropertyImages
+    getPropertyImages,
+    getUserPropertyListings,
+    getPropertySpaceDetails,
+    getPropertyLocation,
+    getPropertyPricing,
+    getPropertyHouseRules
   }
 });
 
@@ -62,7 +73,8 @@ const RootMutation = new GraphQLObjectType({
     createPropertyDraft,
     saveListingStep,
     uploadPropertyImage,
-    deletePropertyImage
+    deletePropertyImage,
+    updateProperty
   }
 });
 

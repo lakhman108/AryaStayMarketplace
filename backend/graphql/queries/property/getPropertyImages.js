@@ -98,15 +98,13 @@ const getPropertyImages = {
           'created_at'
         ],
         order: [
-          ['pro_pho_is_cover', 'DESC'], // Cover image first
-          ['pro_pho_sort_order', 'ASC'], // Then by sort order
-          ['created_at', 'ASC']          // Then by creation date
+          ['pro_pho_is_cover', 'DESC'],
+          ['pro_pho_sort_order', 'ASC'], 
+          ['created_at', 'ASC']         
         ]
       });
 
-      /* ---------------------------
-        Generate image URLs using virtual field
-      ---------------------------- */
+    
       const photosWithUrls = await Promise.all(
         photos.map(async (photo) => {
           // Use the model's getImageUrl method

@@ -93,7 +93,7 @@ router.get(
       setRefreshTokenCookie(res, dbRefreshToken.rt_token);
 
       // Redirect to frontend dashboard
-      res.redirect(`${process.env.FRONTEND_URL}/dashboard`);
+      res.redirect(`${process.env.FRONTEND_URL}`);
     } catch (error) {
       console.error('Error in Google callback:', error);
       res.redirect(`${process.env.FRONTEND_URL}/login?error=auth_error`);

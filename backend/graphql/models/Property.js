@@ -89,6 +89,62 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.TEXT,
         allowNull: true
       },
+      pro_your_property: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        comment: 'Description about your property'
+      },
+      pro_guest_access: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        comment: 'Guest access information'
+      },
+      pro_interaction_guests: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        comment: 'Interaction with guests details'
+      },
+      pro_other_details: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        comment: 'Other details to note'
+      },
+      pro_property_type: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+        comment: 'Type of property (e.g., Apartment, House, Villa)'
+      },
+      pro_total_floors: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        comment: 'Total number of floors in the building'
+      },
+      pro_listing_floor: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        comment: 'Which floor is the listing on'
+      },
+      pro_year_built: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        comment: 'Year the property was built'
+      },
+      pro_property_size: {
+        type: DataTypes.DECIMAL(10, 2),
+        allowNull: true,
+        comment: 'Size of the property'
+      },
+      pro_size_unit: {
+        type: DataTypes.STRING(20),
+        allowNull: true,
+        defaultValue: 'sqft',
+        comment: 'Unit of measurement (sqft, sqm)'
+      },
+      pro_additional_data: {
+        type: DataTypes.JSON,
+        allowNull: true,
+        comment: 'Additional flexible data stored as JSON'
+      },
       pro_instant_book: {
         type: DataTypes.BOOLEAN,
         defaultValue: false
