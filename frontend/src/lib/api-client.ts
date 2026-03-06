@@ -25,7 +25,11 @@ class ApiClient {
         };
 
         try {
-            const response = await fetch(url, { ...options, headers });
+            const response = await fetch(url, { 
+                ...options, 
+                headers,
+                credentials: 'include',
+            });
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
@@ -44,7 +48,11 @@ class ApiClient {
             // Error will be logged by error monitoring service in production
             if (process.env.NODE_ENV === 'development') {
                 // eslint-disable-next-line no-console
-                console.error('API Request Error:', error);
+                console.error('API Request Error:', {
+                    url,
+                    error: error instanceof Error ? error.message : error,
+                    stack: error instanceof Error ? error.stack : undefined
+                });
             }
             return {
                 success: false,

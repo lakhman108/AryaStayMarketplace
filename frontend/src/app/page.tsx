@@ -166,6 +166,12 @@ export default function Home() {
               © 2026 Arya Stay. Luxury Living, Anywhere You Go.
             </p>
             <div className="flex gap-6">
+              <a href="/website" className="text-sm font-medium hover:text-brand-secondary transition-colors underline decoration-brand-secondary/30">
+                Website
+              </a>
+              <a href="/health" className="text-sm font-medium hover:text-brand-secondary transition-colors underline decoration-brand-secondary/30">
+                Health API
+              </a>
               <a href="/components" className="text-sm font-medium hover:text-brand-secondary transition-colors underline decoration-brand-secondary/30">
                 Components Explorer
               </a>

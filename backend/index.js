@@ -137,6 +137,16 @@ app.use('/graphql', graphqlLimiter, yoga);
 
 // Health check endpoint
 app.get('/health', (req, res) => {
+  const allowedOrigins = config.nodeEnv === 'production'
+    ? ['http://localhost:3000', 'http://localhost:3001']
+    : ['http://localhost:3000', 'http://localhost:3001', 'https://studio.apollographql.com', 'https://sandbox.apollo.dev'];
+  
+  const origin = req.headers.origin;
+  if (allowedOrigins.includes(origin) || config.nodeEnv === 'development') {
+    res.setHeader('Access-Control-Allow-Origin', origin || '*');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  }
+  
   res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 

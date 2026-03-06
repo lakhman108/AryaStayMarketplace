@@ -1,6 +1,7 @@
 import { Nunito } from 'next/font/google';
 import './globals.css';
 import { constructMetadata } from '@/lib/seo';
+import { QueryProvider } from '@/components/providers/query-provider';
 
 const nunito = Nunito({
   subsets: ['latin'],
@@ -16,7 +17,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${nunito.variable} font-sans antialiased`}>{children}</body>
+      <body className={`${nunito.variable} font-sans antialiased`}>
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }
