@@ -16,9 +16,11 @@ const config: CodegenConfig = {
                 withHooks: false,
                 withHOC: false,
                 withComponent: false,
+                avoidOptionals: false,
+                maybeValue: 'T | null',
                 scalars: {
                     DateTime: 'string',
-                    JSON: 'Record<string, any>',
+                    JSON: 'Record<string, unknown>',
                     Upload: 'File',
                 },
             },

@@ -83,15 +83,15 @@ export default function Home() {
                 <h4 className="text-2xl font-bold mb-6 text-brand-primary">Our Vision & Mission</h4>
                 <ul className="space-y-6">
                   <li className="flex gap-4">
-                    <div className="mt-1 h-2 w-2 rounded-full bg-brand-secondary flex-shrink-0" />
+                    <div className="mt-1 h-2 w-2 rounded-full bg-brand-secondary shrink-0" />
                     <p className="font-medium">To offer premium, fully furnished properties that feel like home — wherever you are in the world.</p>
                   </li>
                   <li className="flex gap-4">
-                    <div className="mt-1 h-2 w-2 rounded-full bg-brand-secondary flex-shrink-0" />
+                    <div className="mt-1 h-2 w-2 rounded-full bg-brand-secondary shrink-0" />
                     <p className="font-medium">To provide property owners with professional, world-class management solutions.</p>
                   </li>
                   <li className="flex gap-4">
-                    <div className="mt-1 h-2 w-2 rounded-full bg-brand-secondary flex-shrink-0" />
+                    <div className="mt-1 h-2 w-2 rounded-full bg-brand-secondary shrink-0" />
                     <p className="font-medium">To create extraordinary guest experiences through unmatched comfort and reliability.</p>
                   </li>
                 </ul>
@@ -167,7 +167,7 @@ export default function Home() {
             </p>
             <div className="flex gap-6">
               <a href="/website" className="text-sm font-medium hover:text-brand-secondary transition-colors underline decoration-brand-secondary/30">
-                Website
+                Website (New)
               </a>
               <a href="/health" className="text-sm font-medium hover:text-brand-secondary transition-colors underline decoration-brand-secondary/30">
                 Health API

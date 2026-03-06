@@ -38,6 +38,7 @@ export async function executeGraphQL<TResult, TVariables>(
     variables?: TVariables
 ): Promise<TResult> {
     try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const data = await graphqlClient.request(document, variables as any);
         return data;
     } catch (error) {

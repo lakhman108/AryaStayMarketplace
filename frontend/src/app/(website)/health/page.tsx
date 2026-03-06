@@ -9,7 +9,7 @@ import { RefreshCw, CheckCircle2, XCircle } from 'lucide-react';
 export default function HealthCheckPage() {
     const { data, isLoading, error, refetch, isFetching } = useAllHealth();
 
-    const getStatusBadge = (status: 'healthy' | 'unhealthy') => {
+    const getStatusBadge = (status: string) => {
         if (status === 'healthy') {
             return (
                 <Badge className="bg-green-500 hover:bg-green-600">

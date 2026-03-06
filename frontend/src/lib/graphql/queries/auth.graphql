@@ -1,0 +1,120 @@
+mutation Register(
+  $email: String!
+  $password: String!
+  $firstName: String
+  $lastName: String
+  $phoneNumber: String
+  $registerAsHost: Boolean
+) {
+  register(
+    email: $email
+    password: $password
+    firstName: $firstName
+    lastName: $lastName
+    phoneNumber: $phoneNumber
+    registerAsHost: $registerAsHost
+  ) {
+    success
+    message
+    data {
+      user {
+        usr_id
+        usr_email
+        usr_first_name
+        usr_last_name
+        emailVerified
+        requiresVerification
+        roles
+      }
+    }
+  }
+}
+
+mutation Login($email: String!, $password: String!) {
+  login(email: $email, password: $password) {
+    success
+    message
+    data {
+      user {
+        usr_id
+        usr_email
+        usr_first_name
+        usr_last_name
+        emailVerified
+        requiresVerification
+        roles
+      }
+    }
+  }
+}
+
+mutation Logout {
+  logout {
+    success
+    message
+  }
+}
+
+mutation VerifyEmail($email: String!, $code: String!) {
+  verifyEmail(email: $email, code: $code) {
+    success
+    message
+  }
+}
+
+mutation ResendVerification($email: String!) {
+  resendVerification(email: $email) {
+    success
+    message
+  }
+}
+
+mutation RefreshToken {
+  refreshToken {
+    success
+    message
+  }
+}
+
+mutation GoogleAuth($token: String!) {
+  googleAuth(token: $token) {
+    success
+    message
+    data {
+      user {
+        usr_id
+        usr_email
+        usr_first_name
+        usr_last_name
+        usr_profile_picture
+        emailVerified
+        requiresVerification
+        isNewUser
+        roles
+      }
+    }
+  }
+}
+
+query GetMe {
+  getMe {
+    success
+    message
+    data {
+      usr_id
+      usr_email
+      usr_first_name
+      usr_last_name
+      usr_phone_number
+      usr_address_line1
+      usr_address_line2
+      usr_city
+      usr_postcode
+      usr_is_active
+      usr_is_enabled
+      usr_created_at
+      usr_last_login
+      roles
+    }
+  }
+}
