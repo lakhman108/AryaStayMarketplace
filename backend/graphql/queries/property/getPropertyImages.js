@@ -132,7 +132,6 @@ const getPropertyImages = {
         photosWithUrls
       );
     } catch (error) {
-      console.error('Error getting property images:', error);
       return generateErrorResponse(error.message || 'Failed to get property images');
     }
   },

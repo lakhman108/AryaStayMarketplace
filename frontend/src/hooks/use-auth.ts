@@ -76,27 +76,31 @@ export const useLogin = () => {
   return useMutation({
     mutationFn: AuthService.login,
     onSuccess: (data) => {
-      // Check if email verification is required (backend returns success: false)
       if (!data?.login?.success && data?.login?.data?.user?.requiresVerification) {
-        // Don't set user in store, redirect to verification
         router.push(`/website/verify-email?email=${data.login.data.user.usr_email}`);
         return;
       }
 
       if (data?.login?.success && data?.login?.data?.user) {
+        const { user, accessToken, refreshToken } = data.login.data;
+        
+        if (accessToken) {
+          localStorage.setItem('accessToken', accessToken);
+        }
+        if (refreshToken) {
+          localStorage.setItem('refreshToken', refreshToken);
+        }
+        
         setUser({
-          usr_id: data.login.data.user.usr_id!,
-          usr_email: data.login.data.user.usr_email!,
-          usr_first_name: data.login.data.user.usr_first_name,
-          usr_last_name: data.login.data.user.usr_last_name,
-          roles: data.login.data.user.roles,
-          emailVerified: data.login.data.user.emailVerified,
+          usr_id: user.usr_id!,
+          usr_email: user.usr_email!,
+          usr_first_name: user.usr_first_name,
+          usr_last_name: user.usr_last_name,
+          roles: user.roles,
+          emailVerified: user.emailVerified,
         });
 
-        // Invalidate auth query
         queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
-
-        // Redirect to dashboard
         router.push('/dashboard');
       }
     },
@@ -114,6 +118,8 @@ export const useLogout = () => {
   return useMutation({
     mutationFn: AuthService.logout,
     onSuccess: () => {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
       logout();
       queryClient.clear();
       router.push('/login');

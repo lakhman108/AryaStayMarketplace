@@ -23,11 +23,10 @@ const CreatePropertyDraftResponseType = new GraphQLObjectType({
 const createPropertyDraft = {
   type: CreatePropertyDraftResponseType,
   args: {
-    hostId: { type: new GraphQLNonNull(GraphQLInt) }
+    hostId: { type: GraphQLInt }
   },
   resolve: async (_parent, { hostId }, { req }) => {
     try {
-      // Check authentication
       const authCheck = await requireAuth(req);
       if (!authCheck.success) {
         return generateErrorResponse(authCheck.message);
@@ -35,29 +34,24 @@ const createPropertyDraft = {
 
       const user = authCheck.user;
 
-      // Verify host exists and belongs to user
-      const host = await Host.findOne({
-        where: {
-          hot_id: hostId,
-          hot_user_id: user.usr_id
-        },
-        attributes: ['hot_id'] // Only fetch the ID for verification
+      let host = await Host.findOne({
+        where: { hot_user_id: user.usr_id },
+        attributes: ['hot_id']
       });
 
       if (!host) {
-        return generateErrorResponse('Host not found or unauthorized');
+        host = await Host.create({
+          hot_user_id: user.usr_id
+        });
       }
 
-      // Create draft property
       const property = await Property.create({
-        pro_hot_id: hostId,
+        pro_hot_id: host.hot_id,
         pro_status: 'draft'
       });
 
-      // Initialize all listing steps
       await initializePropertySteps(property.pro_id);
 
-      // Get next step
       const nextStep = await getNextStep(property.pro_id);
 
       const responseData = {
@@ -69,7 +63,6 @@ const createPropertyDraft = {
 
       return generateResponse(true, 'Property draft created successfully', responseData);
     } catch (error) {
-      console.error('Error creating property draft:', error);
       return generateErrorResponse(error.message || 'Failed to create property draft');
     }
   }

@@ -7,10 +7,10 @@ const config = require('../config');
  */
 const setAccessTokenCookie = (res, token) => {
   res.cookie('accessToken', token, {
-    httpOnly: true,        // Cannot be accessed by JavaScript
-    secure: config.nodeEnv === 'production', // HTTPS only in production
-    sameSite: 'strict',    // CSRF protection
-    maxAge: 15 * 60 * 1000 // 15 minutes
+    httpOnly: true,
+    secure: config.nodeEnv === 'production',
+    sameSite: config.nodeEnv === 'production' ? 'strict' : 'lax',
+    maxAge: 15 * 60 * 1000
   });
 };
 
@@ -21,11 +21,11 @@ const setAccessTokenCookie = (res, token) => {
  */
 const setRefreshTokenCookie = (res, token) => {
   res.cookie('refreshToken', token, {
-    httpOnly: true,        // Cannot be accessed by JavaScript
-    secure: config.nodeEnv === 'production', // HTTPS only in production
-    sameSite: 'strict',    // CSRF protection
-    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-    path: '/graphql'       // Only send to GraphQL endpoint
+    httpOnly: true,
+    secure: config.nodeEnv === 'production',
+    sameSite: config.nodeEnv === 'production' ? 'strict' : 'lax',
+    maxAge: 30 * 24 * 60 * 60 * 1000,
+    path: '/'
   });
 };
 
@@ -35,7 +35,7 @@ const setRefreshTokenCookie = (res, token) => {
  */
 const clearAuthCookies = (res) => {
   res.clearCookie('accessToken');
-  res.clearCookie('refreshToken', { path: '/graphql' });
+  res.clearCookie('refreshToken', { path: '/' });
 };
 
 /**

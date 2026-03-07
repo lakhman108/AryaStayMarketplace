@@ -88,7 +88,6 @@ const deletePropertyImage = {
 
       return generateResponse(true, 'Property image deleted successfully', null);
     } catch (error) {
-      console.error('Error deleting property image:', error);
       return generateErrorResponse(error.message || 'Failed to delete property image');
     }
   },

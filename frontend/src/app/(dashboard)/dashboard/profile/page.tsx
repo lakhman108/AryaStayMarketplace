@@ -62,9 +62,20 @@ export default function ProfilePage() {
           <h1 className="text-3xl font-bold text-gray-900">Profile</h1>
           <p className="text-gray-600">View and manage your account information</p>
         </div>
-        <Button onClick={() => router.push('/dashboard/profile/edit')}>
-          Edit Profile
-        </Button>
+        <div className="flex gap-3">
+          {user.roles?.includes('host') && (
+            <Button
+              variant="outline"
+              onClick={() => router.push('/become-a-host')}
+              className="border-[#8B4513] text-[#8B4513] hover:bg-[#8B4513] hover:text-white"
+            >
+              Switch to Host
+            </Button>
+          )}
+          <Button onClick={() => router.push('/dashboard/profile/edit')}>
+            Edit Profile
+          </Button>
+        </div>
       </div>
 
       <Card>

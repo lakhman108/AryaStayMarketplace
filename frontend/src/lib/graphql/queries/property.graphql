@@ -1,0 +1,181 @@
+mutation CreatePropertyDraft($hostId: Int) {
+  createPropertyDraft(hostId: $hostId) {
+    success
+    message
+    data {
+      pro_id
+      pro_status
+      next_step
+      message
+    }
+  }
+}
+
+mutation SaveListingStep($propertyId: Int!, $step: ListingStep!, $payload: ListingStepInput) {
+  saveListingStep(propertyId: $propertyId, step: $step, payload: $payload) {
+    success
+    message
+    data {
+      pro_id
+      completed_steps
+      next_step
+      pro_status
+      message
+    }
+  }
+}
+
+query GetUserPropertyListings($page: Int, $limit: Int) {
+  getUserPropertyListings(page: $page, limit: $limit) {
+    success
+    message
+    data {
+      properties {
+        pro_id
+        pro_title
+        pro_property_type
+        pro_status
+        location {
+          proloc_city
+          proloc_state
+          proloc_country
+          proloc_address_line1
+        }
+        firstPhoto {
+          pro_pho_id
+          pro_pho_name
+          image_url
+        }
+      }
+      pagination {
+        total
+        currentPage
+        totalPages
+      }
+    }
+  }
+}
+
+query GetPropertyProgress($propertyId: Int!) {
+  getPropertyProgress(propertyId: $propertyId) {
+    success
+    message
+    data {
+      pro_id
+      pro_status
+      completed_steps
+      next_step
+      total_steps
+      completed_count
+    }
+  }
+}
+
+query GetPropertySpaceDetails($propertyId: Int!) {
+  getPropertySpaceDetails(propertyId: $propertyId) {
+    success
+    message
+    data {
+      pro_id
+      title
+      property_details {
+        pro_property_type
+        pro_total_floors
+        pro_listing_floor
+        pro_year_built
+        pro_property_size
+        pro_size_unit
+      }
+      description {
+        pro_description
+        pro_your_property
+        pro_guest_access
+        pro_interaction_guests
+        pro_other_details
+      }
+    }
+  }
+}
+
+query GetPropertyLocation($propertyId: Int!) {
+  getPropertyLocation(propertyId: $propertyId) {
+    success
+    message
+    data {
+      proloc_country
+      proloc_state
+      proloc_city
+      proloc_address_line1
+      proloc_address_line2
+      proloc_postal_code
+      proloc_latitude
+      proloc_longitude
+    }
+  }
+}
+
+query GetPropertyPricing($propertyId: Int!) {
+  getPropertyPricing(propertyId: $propertyId) {
+    success
+    message
+    data {
+      base_price
+      currency
+      cleaning_fee
+      service_fee
+      weekend_pricing_enabled
+      weekend_price
+      weekly_discount_percent
+      monthly_discount_percent
+    }
+  }
+}
+
+query GetPropertyImages($propertyId: Int!) {
+  getPropertyImages(propertyId: $propertyId) {
+    success
+    message
+    data {
+      pro_pho_id
+      pro_pho_name
+      pro_pho_caption
+      pro_pho_is_cover
+      pro_pho_sort_order
+      image_url
+    }
+  }
+}
+
+mutation UploadPropertyImage(
+  $propertyId: Int!
+  $file: Upload!
+  $caption: String
+  $isCover: Boolean
+  $sortOrder: Int
+) {
+  uploadPropertyImage(
+    propertyId: $propertyId
+    file: $file
+    caption: $caption
+    isCover: $isCover
+    sortOrder: $sortOrder
+  ) {
+    success
+    message
+    data {
+      pro_pho_id
+      pro_pho_name
+      pro_pho_caption
+      pro_pho_is_cover
+      pro_pho_sort_order
+      image_url
+    }
+  }
+}
+
+mutation DeletePropertyImage($photoId: Int!) {
+  deletePropertyImage(photoId: $photoId) {
+    success
+    message
+  }
+}

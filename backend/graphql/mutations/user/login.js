@@ -38,6 +38,8 @@ const LoginAuthPayloadType = new GraphQLObjectType({
   name: 'LoginAuthPayload',
   fields: {
     user: { type: LoggedInUserType },
+    accessToken: { type: GraphQLString },
+    refreshToken: { type: GraphQLString },
   },
 });
 
@@ -193,7 +195,9 @@ const login = {
           roles: roleTypes,
           emailVerified: true,
           requiresVerification: false
-        }
+        },
+        accessToken,
+        refreshToken: dbRefreshToken.rt_token
       };
 
       return generateResponse(responseSuccess, responseMessage, responseData);

@@ -88,7 +88,7 @@ export default function SettingsPage() {
           <CardDescription>Details about your account</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {user?.usr_created_at && (
+          {user?.usr_created_at && !isNaN(new Date(user.usr_created_at).getTime()) && (
             <div className="flex items-start gap-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
                 <Calendar className="h-5 w-5 text-gray-600" />
@@ -106,7 +106,7 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {user?.usr_last_login && (
+          {user?.usr_last_login && !isNaN(new Date(user.usr_last_login).getTime()) && (
             <div className="flex items-start gap-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
                 <Calendar className="h-5 w-5 text-gray-600" />

@@ -75,6 +75,11 @@ const uploadFileToS3 = async (
       : smallUuid() + "-" + sanitizeFileName(resolvedFile?.name || resolvedFile?.filename || "file");
 
     console.log(`📤 Uploading file: ${sanitizedFileName} to ${resourceType}/${folder}`);
+    console.log(`📋 File object type:`, typeof resolvedFile);
+    console.log(`📋 File object keys:`, Object.keys(resolvedFile || {}));
+    console.log(`📋 Is File instance:`, resolvedFile instanceof File);
+    console.log(`📋 Has arrayBuffer:`, typeof resolvedFile?.arrayBuffer);
+    console.log(`📋 Has createReadStream:`, typeof resolvedFile?.createReadStream);
 
     // Delete existing file if fileName is provided
     if (fileName) {
@@ -100,8 +105,27 @@ const uploadFileToS3 = async (
       mimetype = resolvedFile.type;
       const arrayBuffer = await resolvedFile.arrayBuffer();
       buffer = Buffer.from(arrayBuffer);
+    } else if (Buffer.isBuffer(resolvedFile)) {
+      // Direct buffer
+      buffer = resolvedFile;
+      mimetype = 'application/octet-stream';
+    } else if (resolvedFile.buffer) {
+      // Object with buffer property
+      buffer = resolvedFile.buffer;
+      mimetype = resolvedFile.mimetype || resolvedFile.type || 'application/octet-stream';
     } else {
-      throw new Error('Unsupported file format');
+      // Try to handle as stream or other format
+      try {
+        if (typeof resolvedFile.arrayBuffer === 'function') {
+          const arrayBuffer = await resolvedFile.arrayBuffer();
+          buffer = Buffer.from(arrayBuffer);
+          mimetype = resolvedFile.type || 'application/octet-stream';
+        } else {
+          throw new Error('Unsupported file format - cannot extract buffer');
+        }
+      } catch (error) {
+        throw new Error('Unsupported file format - ' + error.message);
+      }
     }
 
     if (compress && (mimetype.startsWith("image/") || mimetype === "application/octet-stream")) {

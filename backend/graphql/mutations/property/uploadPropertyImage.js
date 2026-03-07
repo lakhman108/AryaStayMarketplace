@@ -160,7 +160,6 @@ const uploadPropertyImage = {
         responseData
       );
     } catch (error) {
-      console.error('Error uploading property image:', error);
       return generateErrorResponse(error.message || 'Failed to upload property image');
     }
   },

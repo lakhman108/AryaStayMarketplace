@@ -261,7 +261,6 @@ const saveListingStep = {
       return generateResponse(true, message, responseData);
     } catch (error) {
       await transaction.rollback();
-      console.error('Error saving listing step:', error);
       return generateErrorResponse(error.message || 'Failed to save listing step');
     }
   }

@@ -32,7 +32,6 @@ const getPropertyProgress = {
   },
   resolve: async (_parent, { propertyId }, { req }) => {
     try {
-      console.log("request data",req);
       // Check authentication
       const authCheck = await requireAuth(req);
       if (!authCheck.success) {
@@ -40,7 +39,7 @@ const getPropertyProgress = {
       }
 
       const user = authCheck.user;
-console.log("user",user);
+
       // Verify property exists and belongs to user
       const property = await Property.findOne({
         where: { pro_id: propertyId },
@@ -52,7 +51,6 @@ console.log("user",user);
           where: { hot_user_id: user.usr_id }
         }]
       });
-console.log("property fetch data",property);
       if (!property) {
         return generateErrorResponse('Property not found or unauthorized');
       }

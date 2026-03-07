@@ -115,7 +115,7 @@ export default function WebsitePage() {
           <h2 className="text-lg font-semibold mb-4">Development Progress</h2>
           <div className="space-y-2 text-sm text-gray-600">
             <p>✅ Phase 1: Authentication & User Management</p>
-            <p className="text-gray-400">⏳ Phase 2: User Profile & Dashboard</p>
+            <p>✅ Phase 2: User Profile & Dashboard</p>
             <p className="text-gray-400">⏳ Phase 3: Property Listing (16-step flow)</p>
             <p className="text-gray-400">⏳ Phase 4: Property Management</p>
             <p className="text-gray-400">⏳ Phase 5: Search & Filters</p>

@@ -44,6 +44,8 @@ mutation Login($email: String!, $password: String!) {
         requiresVerification
         roles
       }
+      accessToken
+      refreshToken
     }
   }
 }
