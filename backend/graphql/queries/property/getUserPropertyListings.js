@@ -11,7 +11,7 @@ const {
   generateErrorResponse,
 } = require('../../../helpers/api.helper');
 const { requireAuth } = require('../../../helpers/auth.helper');
-const { Property, PropertyLocation, PropertyPhoto, Host } = require('../../models');
+const { Property, PropertyLocation, PropertyPhoto, PropertyPricing, Host } = require('../../models');
 
 /* ------------------------------------
   Property Photo Type
@@ -46,8 +46,11 @@ const PropertyListingType = new GraphQLObjectType({
   fields: {
     pro_id: { type: GraphQLInt },
     pro_title: { type: GraphQLString },
+    pro_description: { type: GraphQLString },
     pro_property_type: { type: GraphQLString },
     pro_status: { type: GraphQLString },
+    base_price: { type: GraphQLString },
+    currency: { type: GraphQLString },
     location: { type: PropertyLocationType },
     firstPhoto: { type: PropertyPhotoType },
   },
@@ -147,7 +150,7 @@ const getUserPropertyListings = {
       ---------------------------- */
       const { count: totalCount, rows: properties } = await Property.findAndCountAll({
         where: { pro_hot_id: host.hot_id },
-        attributes: ['pro_id', 'pro_title', 'pro_property_type', 'pro_status'],
+        attributes: ['pro_id', 'pro_title', 'pro_description', 'pro_property_type', 'pro_status'],
         include: [
           {
             model: PropertyLocation,
@@ -161,6 +164,11 @@ const getUserPropertyListings = {
             limit: 1,
             order: [['pro_pho_sort_order', 'ASC']],
             separate: true
+          },
+          {
+            model: PropertyPricing,
+            as: 'pricing',
+            attributes: ['pro_pri_base_price', 'pro_pri_currency']
           }
         ],
         order: [['created_at', 'DESC']],
@@ -189,6 +197,16 @@ const getUserPropertyListings = {
             };
           } else {
             propertyData.firstPhoto = null;
+          }
+          
+          // Add pricing data
+          if (propertyData.pricing) {
+            propertyData.base_price = propertyData.pricing.pro_pri_base_price;
+            propertyData.currency = propertyData.pricing.pro_pri_currency;
+            delete propertyData.pricing;
+          } else {
+            propertyData.base_price = null;
+            propertyData.currency = 'INR';
           }
           
           // Remove photos array from response

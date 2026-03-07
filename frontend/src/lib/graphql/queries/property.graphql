@@ -33,8 +33,11 @@ query GetUserPropertyListings($page: Int, $limit: Int) {
       properties {
         pro_id
         pro_title
+        pro_description
         pro_property_type
         pro_status
+        base_price
+        currency
         location {
           proloc_city
           proloc_state

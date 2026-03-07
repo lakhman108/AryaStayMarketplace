@@ -87,6 +87,7 @@ export class AuthService {
    */
   static async googleAuth(input: {
     token: string;
+    registerAsHost?: boolean;
   }): Promise<GoogleAuthMutation> {
     return executeGraphQL(GoogleAuthDocument, input);
   }
