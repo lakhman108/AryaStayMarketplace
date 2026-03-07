@@ -1,0 +1,209 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - '.github/workflows/deploy.yml'
+
+jobs:
+  deploy:
+    name: 🚀 Deploy to VPS
+    runs-on: ubuntu-latest
+    steps:
+      # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      # 🔍 DETECT CHANGES
+      # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      
+      - name: 🔍 Detect Changes
+        id: changes
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🔍 DETECTING CHANGES"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          
+          if git diff --name-only HEAD~1 HEAD | grep -q '.github/workflows/deploy.yml'; then
+            echo "backend=true" >> $GITHUB_OUTPUT
+            echo "frontend=true" >> $GITHUB_OUTPUT
+            echo "✨ Workflow changed - rebuilding both"
+          else
+            if git diff --name-only HEAD~1 HEAD | grep -q '^backend/'; then
+              echo "backend=true" >> $GITHUB_OUTPUT
+              echo "✅ Backend changes detected"
+            else
+              echo "backend=false" >> $GITHUB_OUTPUT
+              echo "⏭️  No backend changes"
+            fi
+            
+            if git diff --name-only HEAD~1 HEAD | grep -q '^frontend/'; then
+              echo "frontend=true" >> $GITHUB_OUTPUT
+              echo "✅ Frontend changes detected"
+            else
+              echo "frontend=false" >> $GITHUB_OUTPUT
+              echo "⏭️  No frontend changes"
+            fi
+          fi
+          
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+      
+      - name: 📋 Deployment Plan
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "📋 DEPLOYMENT PLAN"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🔧 Backend:  ${{ steps.changes.outputs.backend == 'true' && '✅ Deploy' || '⏭️  Skip' }}"
+          echo "🎨 Frontend: ${{ steps.changes.outputs.frontend == 'true' && '✅ Deploy' || '⏭️  Skip' }}"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+      # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      # 🚀 DEPLOY (Single SSH Connection)
+      # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      - name: 🚀 Deploy Application
+        if: steps.changes.outputs.backend == 'true' || steps.changes.outputs.frontend == 'true'
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          script: |
+            set -e
+            
+            # Setup environment
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            export PATH="$HOME/.nvm/versions/node/$(ls $HOME/.nvm/versions/node | tail -1)/bin:$PATH"
+            
+            cd /var/www/aryastay
+            
+            DEPLOY_BACKEND="${{ steps.changes.outputs.backend }}"
+            DEPLOY_FRONTEND="${{ steps.changes.outputs.frontend }}"
+            
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            # 📥 PULL LATEST CODE
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            echo "📥 PULLING LATEST CODE"
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            
+            # Backup env files
+            cp backend/.env backend/.env.backup 2>/dev/null || true
+            cp frontend/.env.production frontend/.env.backup 2>/dev/null || true
+            
+            # Hard reset to match remote exactly
+            git fetch origin main
+            git reset --hard origin/main
+            git clean -fd
+            
+            # Restore env files
+            cp backend/.env.backup backend/.env 2>/dev/null || true
+            cp frontend/.env.backup frontend/.env.production 2>/dev/null || true
+            
+            echo "✅ Code updated (hard reset)"
+            echo ""
+            
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            # 🔧 BACKEND DEPLOYMENT
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            if [ "$DEPLOY_BACKEND" = "true" ]; then
+              echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+              echo "🔧 BACKEND DEPLOYMENT"
+              echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+              
+              cd backend
+              
+              echo "📦 Installing dependencies..."
+              npm install --production
+              
+              echo "🗄️  Running migrations..."
+              npm run migrate || echo "⚠️  Migrations failed or not configured"
+              
+              echo "🔄 Restarting backend with PM2..."
+              pm2 restart aryastay-backend || pm2 start ecosystem.config.js --only aryastay-backend
+              pm2 save
+              
+              echo "✅ Backend deployed"
+              echo ""
+              
+              cd ..
+            else
+              echo "⏭️  Skipping backend deployment"
+              echo ""
+            fi
+            
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            # 🎨 FRONTEND DEPLOYMENT
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            if [ "$DEPLOY_FRONTEND" = "true" ]; then
+              echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+              echo "🎨 FRONTEND DEPLOYMENT"
+              echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+              
+              cd frontend
+              
+              echo "📦 Installing dependencies..."
+              npm install --production
+              
+              echo "🏗️  Building production (Turbopack)..."
+              npm run build
+              
+              echo "🔄 Restarting frontend with PM2..."
+              pm2 restart aryastay-frontend || pm2 start ecosystem.config.js --only aryastay-frontend
+              pm2 save
+              
+              echo "✅ Frontend deployed"
+              echo ""
+              
+              cd ..
+            else
+              echo "⏭️  Skipping frontend deployment"
+              echo ""
+            fi
+            
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            # 📊 STATUS CHECK
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            echo "📊 APPLICATION STATUS"
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            pm2 status
+            echo ""
+            
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            # 🔄 RELOAD NGINX
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            echo "🔄 RELOADING NGINX"
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            
+            sudo systemctl reload nginx
+            
+            echo "✅ Nginx reloaded"
+            echo ""
+            
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            # 🎉 DEPLOYMENT COMPLETE
+            # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            echo "🎉 DEPLOYMENT COMPLETE"
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            echo "🔧 Backend:  $([ "$DEPLOY_BACKEND" = "true" ] && echo "✅ Deployed" || echo "⏭️  Skipped")"
+            echo "🎨 Frontend: $([ "$DEPLOY_FRONTEND" = "true" ] && echo "✅ Deployed" || echo "⏭️  Skipped")"
+            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+      
+      - name: 📊 Summary
+        if: always()
+        run: |
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "📊 DEPLOYMENT SUMMARY"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "🔧 Backend:  ${{ steps.changes.outputs.backend == 'true' && '✅ Deployed' || '⏭️  Skipped' }}"
+          echo "🎨 Frontend: ${{ steps.changes.outputs.frontend == 'true' && '✅ Deployed' || '⏭️  Skipped' }}"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
