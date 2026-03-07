@@ -120,7 +120,7 @@ jobs:
               cd backend
               
               echo "📦 Installing dependencies..."
-              npm install --production
+              npm ci
               
               echo "🗄️  Running migrations..."
               npm run migrate || echo "⚠️  Migrations failed or not configured"
@@ -149,7 +149,8 @@ jobs:
               cd frontend
               
               echo "📦 Installing dependencies..."
-              npm install --production
+              # Skip husky prepare script in production
+              npm ci --ignore-scripts
               
               echo "🏗️  Building production (Turbopack)..."
               npm run build
