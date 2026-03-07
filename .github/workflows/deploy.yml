@@ -125,14 +125,14 @@ jobs:
               echo "🗄️  Running migrations..."
               npm run migrate || echo "⚠️  Migrations failed or not configured"
               
+              cd ..
+              
               echo "🔄 Restarting backend with PM2..."
               pm2 restart aryastay-backend || pm2 start ecosystem.config.js --only aryastay-backend
               pm2 save
               
               echo "✅ Backend deployed"
               echo ""
-              
-              cd ..
             else
               echo "⏭️  Skipping backend deployment"
               echo ""
@@ -155,14 +155,14 @@ jobs:
               echo "🏗️  Building production (Turbopack)..."
               npm run build
               
+              cd ..
+              
               echo "🔄 Restarting frontend with PM2..."
               pm2 restart aryastay-frontend || pm2 start ecosystem.config.js --only aryastay-frontend
               pm2 save
               
               echo "✅ Frontend deployed"
               echo ""
-              
-              cd ..
             else
               echo "⏭️  Skipping frontend deployment"
               echo ""
