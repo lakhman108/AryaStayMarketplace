@@ -3,7 +3,7 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { PropertyService } from '@/services/property.service';
-import { ArrowLeft, Edit, MapPin, DollarSign, Home } from 'lucide-react';
+import { ArrowLeft, Edit, MapPin, Home } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -50,7 +50,7 @@ export default function PropertyDetailPage() {
   const property = spaceData?.getPropertySpaceDetails?.data;
   const location = locationData?.getPropertyLocation?.data;
   const pricing = pricingData?.getPropertyPricing?.data;
-  const images = imagesData?.getPropertyImages?.data || [];
+  const images = (imagesData?.getPropertyImages?.data || []).filter((img): img is NonNullable<typeof img> => img !== null);
   const progress = progressData?.getPropertyProgress?.data;
 
   const locationString = location
@@ -224,7 +224,7 @@ export default function PropertyDetailPage() {
                     <div
                       className="h-full bg-blue-600 transition-all"
                       style={{
-                        width: `${(progress.completed_count / progress.total_steps) * 100}%`,
+                        width: `${((progress.completed_count || 0) / (progress.total_steps || 1)) * 100}%`,
                       }}
                     />
                   </div>

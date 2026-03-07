@@ -40,8 +40,14 @@ export function PropertyListingsGrid({
     );
   }
 
-  const properties = data?.getUserPropertyListings?.data?.properties || [];
+  const rawProperties = data?.getUserPropertyListings?.data?.properties || [];
   const pagination = data?.getUserPropertyListings?.data?.pagination;
+
+  // Filter out null properties and ensure pro_id exists using type guard
+  const properties = rawProperties.filter(
+    (p): p is NonNullable<typeof p> & { pro_id: number } => 
+      p !== null && typeof p.pro_id === 'number'
+  );
 
   if (properties.length === 0) {
     return (
@@ -79,10 +85,10 @@ export function PropertyListingsGrid({
       </div>
 
       {/* Pagination Info */}
-      {pagination && pagination.total > 0 && (
+      {pagination && (pagination.total ?? 0) > 0 && (
         <div className="mt-8 text-center text-sm text-gray-600">
-          Showing {properties.length} of {pagination.total} properties
-          {pagination.totalPages > 1 && (
+          Showing {properties.length} of {pagination.total ?? 0} properties
+          {(pagination.totalPages ?? 0) > 1 && (
             <span className="ml-2">
               (Page {pagination.currentPage} of {pagination.totalPages})
             </span>

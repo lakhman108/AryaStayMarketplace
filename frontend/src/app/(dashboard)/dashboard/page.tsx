@@ -28,7 +28,7 @@ export default function DashboardPage() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">
-            Welcome back, {user?.firstName || user?.username}!
+            Welcome back{user?.usr_first_name ? `, ${user.usr_first_name}` : ''}!
           </h1>
           <p className="mt-2 text-gray-600">
             {isHost ? 'Manage your property listings' : 'Your dashboard overview'}

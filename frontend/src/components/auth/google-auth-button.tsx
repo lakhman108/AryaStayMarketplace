@@ -28,12 +28,10 @@ export function GoogleAuthButton({ registerAsHost = false }: GoogleAuthButtonPro
         registerAsHost 
       });
     },
-    onError: (error) => {
-      console.error('Google login error:', error);
+    onError: () => {
+      // Error handled by mutation
     },
     flow: 'implicit',
-    ux_mode: 'popup',
-    redirect_uri: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000',
   });
 
   return (
