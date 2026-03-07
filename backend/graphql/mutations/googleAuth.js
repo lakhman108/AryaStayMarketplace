@@ -66,8 +66,13 @@ const googleAuth = {
       type: new GraphQLNonNull(GraphQLString),
       description: "Google ID token from frontend"
     },
+    registerAsHost: {
+      type: GraphQLBoolean,
+      description: "Register as host (assigns both user and host roles)",
+      defaultValue: false
+    },
   },
-  async resolve(_parent, { token }, req) {
+  async resolve(_parent, { token, registerAsHost }, req) {
     try {
       /* ---------------------------
         Verify Google token
@@ -122,6 +127,25 @@ const googleAuth = {
 
         // Assign default user role
         await addRole(user.usr_id, ROLE_TYPES.USER);
+        
+        // If registering as host, also assign host role
+        if (registerAsHost) {
+          await addRole(user.usr_id, ROLE_TYPES.HOST);
+          console.log(`✅ User ${user.usr_id} registered as HOST via Google OAuth`);
+        }
+      } else if (registerAsHost) {
+        // Existing user wants to become a host
+        const hasHostRole = await UserRole.findOne({
+          where: {
+            usr_rol_usr_id: user.usr_id,
+            usr_rol_type: ROLE_TYPES.HOST
+          }
+        });
+        
+        if (!hasHostRole) {
+          await addRole(user.usr_id, ROLE_TYPES.HOST);
+          console.log(`✅ Existing user ${user.usr_id} upgraded to HOST via Google OAuth`);
+        }
       }
 
       /* ---------------------------

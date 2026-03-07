@@ -4,6 +4,10 @@ import { useGoogleLogin } from '@react-oauth/google';
 import { useGoogleAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 
+interface GoogleAuthButtonProps {
+  registerAsHost?: boolean;
+}
+
 /**
  * Google OAuth Button Component
  * 
@@ -12,18 +16,24 @@ import { Button } from '@/components/ui/button';
  * - Business logic in hooks
  * - Proper error handling
  */
-export function GoogleAuthButton() {
+export function GoogleAuthButton({ registerAsHost = false }: GoogleAuthButtonProps) {
   const { mutate: googleAuth, isPending } = useGoogleAuth();
 
   const handleGoogleLogin = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
       // Send access token to backend
-      googleAuth({ token: tokenResponse.access_token });
+      // Backend will verify it and get user info from Google
+      googleAuth({ 
+        token: tokenResponse.access_token,
+        registerAsHost 
+      });
     },
-    onError: () => {
-      // Error will be logged by error monitoring service in production
+    onError: (error) => {
+      console.error('Google login error:', error);
     },
-    flow: 'implicit', // Use implicit flow instead of auth-code flow
+    flow: 'implicit',
+    ux_mode: 'popup',
+    redirect_uri: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000',
   });
 
   return (

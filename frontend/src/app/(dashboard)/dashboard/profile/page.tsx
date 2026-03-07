@@ -189,25 +189,48 @@ export default function ProfilePage() {
           )}
 
           {/* Last Login */}
-          {user.usr_last_login && (
-            <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
-                <Calendar className="h-5 w-5 text-gray-600" />
+          {user.usr_last_login ? (() => {
+            // Handle Unix timestamp string or ISO date string
+            let date;
+            const timestamp = parseInt(user.usr_last_login);
+            if (!isNaN(timestamp) && timestamp > 0) {
+              // Check if it's in seconds or milliseconds
+              // Timestamps after year 2000 in seconds are > 946684800
+              // Timestamps in milliseconds are much larger (> 946684800000)
+              if (timestamp < 10000000000) {
+                // It's in seconds, convert to milliseconds
+                date = new Date(timestamp * 1000);
+              } else {
+                // It's already in milliseconds
+                date = new Date(timestamp);
+              }
+            } else {
+              // Try parsing as date string
+              date = new Date(user.usr_last_login);
+            }
+            
+            const isValidDate = !isNaN(date.getTime()) && date.getFullYear() > 2000;
+            
+            return (
+              <div className="flex items-start gap-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
+                  <Calendar className="h-5 w-5 text-gray-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm text-gray-600">Last Login</p>
+                  <p className="font-medium text-gray-900">
+                    {isValidDate ? date.toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    }) : 'Never'}
+                  </p>
+                </div>
               </div>
-              <div className="flex-1">
-                <p className="text-sm text-gray-600">Last Login</p>
-                <p className="font-medium text-gray-900">
-                  {new Date(user.usr_last_login).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </p>
-              </div>
-            </div>
-          )}
+            );
+          })() : null}
         </CardContent>
       </Card>
     </div>

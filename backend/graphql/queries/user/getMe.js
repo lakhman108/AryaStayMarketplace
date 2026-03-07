@@ -111,9 +111,56 @@ const getMe = {
       
       user.roles = roleTypes;
 
+      // Format dates properly
+      // Handle usr_last_login which might be a Unix timestamp string
+      let lastLoginDate = null;
+      if (user.usr_last_login) {
+        const timestamp = parseInt(user.usr_last_login);
+        if (!isNaN(timestamp)) {
+          // Check if it's in seconds or milliseconds
+          // Timestamps after year 2000 in seconds are > 946684800
+          // Timestamps in milliseconds are much larger (> 946684800000)
+          let dateObj;
+          if (timestamp < 10000000000) {
+            // It's in seconds, convert to milliseconds
+            dateObj = new Date(timestamp * 1000);
+          } else {
+            // It's already in milliseconds
+            dateObj = new Date(timestamp);
+          }
+          
+          if (!isNaN(dateObj.getTime())) {
+            lastLoginDate = dateObj.toISOString();
+          }
+        } else {
+          // Try parsing as date string
+          const parsedDate = new Date(user.usr_last_login);
+          if (!isNaN(parsedDate.getTime())) {
+            lastLoginDate = parsedDate.toISOString();
+          }
+        }
+      }
+
+      const userData = {
+        usr_id: user.usr_id,
+        usr_email: user.usr_email,
+        usr_first_name: user.usr_first_name,
+        usr_last_name: user.usr_last_name,
+        usr_phone_number: user.usr_phone_number,
+        usr_address_line1: user.usr_address_line1,
+        usr_address_line2: user.usr_address_line2,
+        usr_city: user.usr_city,
+        usr_postcode: user.usr_postcode,
+        usr_is_active: user.usr_is_active,
+        usr_is_enabled: user.usr_is_enabled,
+        usr_last_login: lastLoginDate,
+        usr_created_at: user.created_at ? new Date(user.created_at).toISOString() : null,
+        roles: roleTypes,
+      };
+
       responseSuccess = true;
       responseMessage = 'Profile fetched successfully';
-      responseData = user;
+      responseData = userData;
 
       return generateResponse(responseSuccess, responseMessage, responseData);
     } catch (error) {

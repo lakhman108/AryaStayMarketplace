@@ -4,6 +4,7 @@ const { Property, Host, PropertyListingStep } = require('../../models');
 const { initializePropertySteps, getNextStep } = require('../../../helpers/listingSteps');
 const { generateResponse, generateErrorResponse } = require('../../../helpers/api.helper');
 const { requireAuth } = require('../../../helpers/auth.helper');
+const { addRole, ensureRole, ROLE_TYPES, hasRole } = require('../../../helpers/roleHelper');
 
 /* ------------------------------------
   Response Type
@@ -33,6 +34,16 @@ const createPropertyDraft = {
       }
 
       const user = authCheck.user;
+
+      // Ensure user has host role (safe - won't throw error if already exists)
+      console.log(`🔍 Ensuring host role for user ${user.usr_id}`);
+      const roleAdded = await ensureRole(user.usr_id, ROLE_TYPES.HOST);
+      
+      if (roleAdded) {
+        console.log(`✅ Host role assigned to user ${user.usr_id}`);
+      } else {
+        console.log(`ℹ️ User ${user.usr_id} already has host role`);
+      }
 
       let host = await Host.findOne({
         where: { hot_user_id: user.usr_id },

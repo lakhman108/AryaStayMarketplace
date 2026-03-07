@@ -87,7 +87,7 @@ export function EmailStep({ onSubmit, isHostIntent }: EmailStepProps) {
         </div>
       </div>
 
-      <GoogleAuthButton />
+      <GoogleAuthButton registerAsHost={isHostIntent} />
 
       <p className="text-xs text-muted-foreground text-center">
         By continuing, you agree to our Terms of Service and Privacy Policy

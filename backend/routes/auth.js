@@ -20,7 +20,7 @@ router.get('/google', (req, res, next) => {
   // Store asHost flag with a temporary ID
   const tempId = Date.now() + Math.random();
   const asHost = req.query.asHost === 'true';
-  
+  console.log("is host",req.query)
   if (asHost) {
     pendingRegistrations.set(tempId, true);
     // Clean up after 10 minutes
