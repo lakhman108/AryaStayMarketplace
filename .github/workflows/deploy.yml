@@ -81,7 +81,7 @@ jobs:
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
             export PATH="$HOME/.nvm/versions/node/$(ls $HOME/.nvm/versions/node | tail -1)/bin:$PATH"
             
-            cd /var/www/aryastay
+            cd /var/www/AryaStayMarketplace
             
             DEPLOY_BACKEND="${{ steps.changes.outputs.backend }}"
             DEPLOY_FRONTEND="${{ steps.changes.outputs.frontend }}"
