@@ -45,8 +45,12 @@ export function PasswordStep({ email, onBack, onSuccess }: PasswordStepProps) {
     login(
       { email, password: data.password },
       {
-        onSuccess: () => {
-          onSuccess();
+        onSuccess: (response) => {
+          // Only close modal if login was successful
+          if (response?.login?.success) {
+            onSuccess();
+          }
+          // If verification required, the hook will handle redirect
         },
       }
     );

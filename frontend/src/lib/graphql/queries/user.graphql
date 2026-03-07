@@ -1,0 +1,61 @@
+query GetUser {
+  getMe {
+    success
+    message
+    data {
+      usr_id
+      usr_email
+      usr_first_name
+      usr_last_name
+      usr_phone_number
+      usr_address_line1
+      usr_address_line2
+      usr_city
+      usr_postcode
+      roles
+      usr_is_active
+      usr_is_enabled
+      usr_last_login
+      usr_created_at
+    }
+  }
+}
+
+mutation UpdateUser(
+  $id: Int!
+  $email: String
+  $firstName: String
+  $lastName: String
+  $phoneNumber: String
+  $addressLine1: String
+  $addressLine2: String
+  $city: String
+  $postcode: String
+) {
+  updateUser(
+    id: $id
+    email: $email
+    firstName: $firstName
+    lastName: $lastName
+    phoneNumber: $phoneNumber
+    addressLine1: $addressLine1
+    addressLine2: $addressLine2
+    city: $city
+    postcode: $postcode
+  ) {
+    success
+    message
+    data {
+      usr_id
+      usr_email
+      usr_first_name
+      usr_last_name
+      usr_phone_number
+      usr_address_line1
+      usr_address_line2
+      usr_city
+      usr_postcode
+      usr_updated_at
+    }
+  }
+}

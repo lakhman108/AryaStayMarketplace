@@ -56,11 +56,9 @@ export const useRegister = () => {
         // Invalidate auth query to refetch user
         queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
         
-        // Redirect to verify email if verification required
-        if (data?.register?.data?.user?.requiresVerification) {
-          router.push(`/verify-email?email=${data.register.data.user.usr_email}`);
-        } else {
-          router.push('/dashboard');
+        // Always redirect to verify email after registration
+        if (data?.register?.data?.user?.usr_email) {
+          router.push(`/website/verify-email?email=${data.register.data.user.usr_email}`);
         }
       }
     },
@@ -78,6 +76,13 @@ export const useLogin = () => {
   return useMutation({
     mutationFn: AuthService.login,
     onSuccess: (data) => {
+      // Check if email verification is required (backend returns success: false)
+      if (!data?.login?.success && data?.login?.data?.user?.requiresVerification) {
+        // Don't set user in store, redirect to verification
+        router.push(`/website/verify-email?email=${data.login.data.user.usr_email}`);
+        return;
+      }
+
       if (data?.login?.success && data?.login?.data?.user) {
         setUser({
           usr_id: data.login.data.user.usr_id!,
@@ -91,12 +96,8 @@ export const useLogin = () => {
         // Invalidate auth query
         queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
 
-        // Redirect based on verification status
-        if (data?.login?.data?.user?.requiresVerification) {
-          router.push(`/verify-email?email=${data.login.data.user.usr_email}`);
-        } else {
-          router.push('/dashboard');
-        }
+        // Redirect to dashboard
+        router.push('/dashboard');
       }
     },
   });
