@@ -74,13 +74,6 @@ const uploadFileToS3 = async (
       ? sanitizeFileName(fileName)
       : smallUuid() + "-" + sanitizeFileName(resolvedFile?.name || resolvedFile?.filename || "file");
 
-    console.log(`📤 Uploading file: ${sanitizedFileName} to ${resourceType}/${folder}`);
-    console.log(`📋 File object type:`, typeof resolvedFile);
-    console.log(`📋 File object keys:`, Object.keys(resolvedFile || {}));
-    console.log(`📋 Is File instance:`, resolvedFile instanceof File);
-    console.log(`📋 Has arrayBuffer:`, typeof resolvedFile?.arrayBuffer);
-    console.log(`📋 Has createReadStream:`, typeof resolvedFile?.createReadStream);
-
     // Delete existing file if fileName is provided
     if (fileName) {
       await deleteFileFromS3(resourceType, folder, fileName);
@@ -177,7 +170,6 @@ const uploadFileToS3 = async (
 
     returnData.status = true;
     returnData.imageObj = imageObj;
-    console.log(`✅ File uploaded successfully: ${sanitizedFileName}`);
     return returnData;
   } catch (err) {
     console.error("❌ Upload error:", err);
@@ -194,8 +186,6 @@ async function compressImageAndUploadForS3(
   folder,
   fileName
 ) {
-  console.log("🗜️  Original buffer size:", (bufferData.length / 1024).toFixed(2), "KB");
-
   const type = await fileType.fromBuffer(bufferData);
   if (!type || !type.mime.startsWith("image/")) {
     return await uploadBufferToS3(
@@ -212,7 +202,6 @@ async function compressImageAndUploadForS3(
 
     // Convert HEIC to JPEG
     if (type && type.mime === "image/heic") {
-      console.log("🔄 HEIC detected, converting to JPEG...");
       toBeProcessedBufferData = await heicConvert({
         buffer: bufferData,
         format: "JPEG",
@@ -249,8 +238,6 @@ async function compressImageAndUploadForS3(
       .toFormat(format, config[format])
       .toBuffer();
 
-    console.log("✅ Compressed buffer size:", (compressedBuffer.length / 1024).toFixed(2), "KB");
-
     await uploadBufferToS3(
       compressedBuffer,
       resourceType,
@@ -258,8 +245,6 @@ async function compressImageAndUploadForS3(
       fileName,
       `image/${format}`
     );
-
-    console.log("✅ Image compressed and uploaded to S3 successfully!");
   } catch (error) {
     console.error("❌ Error compressing and uploading image:", error);
     throw error;
@@ -307,7 +292,6 @@ async function uploadBufferToS3(
       })
     );
 
-    console.log("✅ File uploaded to S3:", s3Key);
     return {
       success: true,
       s3Url: generateS3FileUrl(resourceType, folder, fileName),
@@ -331,7 +315,6 @@ const checkFileExistsInS3 = async (
     const s3FilePath = `${resourceType}/${folder}/${fileName}`;
     const s3Url = generateS3FileUrl(resourceType, folder, fileName, additionalData);
 
-    console.log(`🔍 Checking file: ${s3FilePath} in S3`);
     return s3Url;
   } catch (error) {
     console.error("❌ Error checking file existence in S3:", error);
@@ -351,7 +334,6 @@ const deleteFileFromS3 = async (resourceType, folder, fileName) => {
       await s3Client.send(
         new DeleteObjectCommand({ Bucket: S3_BUCKET_NAME, Key: filePath })
       );
-      console.log(`🗑️  Deleted ${filePath} from S3`);
     }
   } catch (error) {
     console.error(`❌ Error deleting ${filePath} from S3:`, error);
@@ -416,8 +398,6 @@ const copyFileInS3 = async (
     const newFileName = `${smallUuid()}.${fileExtension}`;
     const destinationKey = `${destinationResourceType}/${destinationFolder}/${newFileName}`;
 
-    console.log(`📋 Copying file from ${sourceKey} to ${destinationKey}...`);
-
     await s3Client.send(
       new CopyObjectCommand({
         Bucket: S3_BUCKET_NAME,
@@ -432,7 +412,6 @@ const copyFileInS3 = async (
       newFileName
     );
 
-    console.log("✅ File copied successfully");
     return {
       success: true,
       message: "File copied successfully",

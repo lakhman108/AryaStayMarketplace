@@ -44,16 +44,6 @@ export default function PhotoLandingPage({
   const minPhotos = 1;
   const hasEnoughPhotos = images.length >= minPhotos;
 
-  // Debug logging (temporary)
-  if (typeof window !== 'undefined') {
-    (window as any).debugImages = {
-      imagesData,
-      images,
-      loadingImages,
-      uploading,
-    };
-  }
-
   const handleBack = () => {
     router.push(`/become-a-host/${propertyId}/chapter-stand-out`);
   };
@@ -148,17 +138,6 @@ export default function PhotoLandingPage({
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Uploading image...
         </Alert>
-      )}
-
-      {process.env.NODE_ENV === 'development' && (
-        <div className="mb-4 rounded border bg-gray-50 p-4 text-xs">
-          <p>Debug Info:</p>
-          <p>Loading: {loadingImages ? 'Yes' : 'No'}</p>
-          <p>Uploading: {uploading ? 'Yes' : 'No'}</p>
-          <p>Images count: {images.length}</p>
-          <p>Has data: {imagesData ? 'Yes' : 'No'}</p>
-          <p>Success: {imagesData?.getPropertyImages?.success ? 'Yes' : 'No'}</p>
-        </div>
       )}
 
       {loadingImages ? (
