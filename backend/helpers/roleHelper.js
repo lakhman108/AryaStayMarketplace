@@ -102,6 +102,25 @@ const addRole = async (userId, roleType) => {
 };
 
 /**
+ * Ensure user has role (adds if not exists, safe version of addRole)
+ * @param {number} userId - User ID
+ * @param {number} roleType - Role type to ensure
+ * @returns {Promise<Object|null>} - Created role or null if already exists
+ */
+const ensureRole = async (userId, roleType) => {
+  // Check if role already exists
+  const existing = await hasRole(userId, roleType);
+  if (existing) {
+    return null; // Already has role, no action needed
+  }
+
+  return await UserRole.create({
+    usr_rol_usr_id: userId,
+    usr_rol_type: roleType
+  });
+};
+
+/**
  * Remove role from user
  * @param {number} userId - User ID
  * @param {number} roleType - Role type to remove
@@ -153,6 +172,7 @@ module.exports = {
   isHost,
   hasAnyRole,
   addRole,
+  ensureRole,
   removeRole,
   getHighestRole,
   hasRoleLevel

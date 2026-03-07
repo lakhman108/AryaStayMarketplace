@@ -5,10 +5,11 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { User, Settings, LogOut, Menu } from 'lucide-react';
+import { User, Settings, LogOut, Menu, Home } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navigation = [
+  { name: 'Dashboard', href: '/dashboard', icon: Home },
   { name: 'Profile', href: '/dashboard/profile', icon: User },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
@@ -48,7 +49,7 @@ export default function DashboardLayout({
         <div className="flex h-full flex-col">
           {/* Logo */}
           <div className="flex h-16 items-center border-b px-6">
-            <Link href="/dashboard/profile" className="flex items-center">
+            <Link href="/dashboard" className="flex items-center">
               <span className="text-xl font-semibold text-[#8B4513]">
                 AryaStay
               </span>
@@ -95,7 +96,7 @@ export default function DashboardLayout({
 
       {/* Mobile header */}
       <div className="fixed top-0 z-10 flex h-16 w-full items-center justify-between border-b bg-white px-4 md:hidden">
-        <Link href="/dashboard/profile">
+        <Link href="/dashboard">
           <span className="text-xl font-semibold text-[#8B4513]">AryaStay</span>
         </Link>
         <Button variant="ghost" size="icon">

@@ -78,8 +78,8 @@ mutation RefreshToken {
   }
 }
 
-mutation GoogleAuth($token: String!) {
-  googleAuth(token: $token) {
+mutation GoogleAuth($token: String!, $registerAsHost: Boolean) {
+  googleAuth(token: $token, registerAsHost: $registerAsHost) {
     success
     message
     data {
