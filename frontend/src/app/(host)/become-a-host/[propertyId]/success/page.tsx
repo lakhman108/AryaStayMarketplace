@@ -101,7 +101,7 @@ export default function PropertySuccessPage() {
         {/* Next Steps */}
         <div className="mb-8 rounded-xl bg-white p-6 shadow-md">
           <h3 className="mb-4 text-lg font-semibold text-gray-900">
-            What's Next?
+            What&apos;s Next?
           </h3>
           <ul className="space-y-3">
             <li className="flex items-start gap-3">
@@ -122,7 +122,7 @@ export default function PropertySuccessPage() {
               <div>
                 <p className="font-medium text-gray-900">Publish Your Property</p>
                 <p className="text-sm text-gray-600">
-                  Set your property status to "active" to start receiving bookings
+                  Set your property status to &quot;active&quot; to start receiving bookings
                 </p>
               </div>
             </li>
