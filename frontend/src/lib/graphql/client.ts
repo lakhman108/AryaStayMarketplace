@@ -14,7 +14,7 @@ import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 
 const getGraphQLUrl = () => {
     if (typeof window !== 'undefined') {
-        return `${window.location.origin}${env.NEXT_PUBLIC_GRAPHQL_URL}`;
+        return env.NEXT_PUBLIC_GRAPHQL_URL || 'http://localhost:4000/graphql';
     }
     return 'http://localhost:4000/graphql';
 };
