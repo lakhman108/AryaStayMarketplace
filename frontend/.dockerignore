@@ -1,0 +1,49 @@
+# Dependencies — reinstalled inside Docker
+node_modules
+
+# Next.js build output — rebuilt inside Docker
+.next
+out
+
+# Environment files — injected at runtime via docker-compose / env_file
+.env
+.env.*
+!.env.example
+
+# Development tooling
+.husky
+.kiro
+.vscode
+
+# Coverage / test artefacts
+coverage
+*.lcov
+.nyc_output
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Logs
+*.log
+logs/
+
+# macOS
+.DS_Store
+
+# Docker files themselves (no need to copy into image)
+Dockerfile*
+.dockerignore
+
+# Docs (not needed in image)
+*.md
+ARCHITECTURE.md
+BRANDING.md
+CONTRIBUTING.md
+FAVICON-UPDATE.md
+IMPLEMENTATION_SUMMARY.md
+PROPERTY_LISTINGS_USAGE.md
+
+# GraphQL generated files (rebuilt during npm run build)
+src/__generated__

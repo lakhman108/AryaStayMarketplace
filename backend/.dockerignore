@@ -1,0 +1,44 @@
+# Dependencies — reinstalled inside Docker
+node_modules
+
+# Environment / secrets — injected at runtime via docker-compose / env_file
+.env
+.env.*
+!.env.example
+
+# User-uploaded files (served from S3 in production)
+public/uploads
+
+# Test / coverage
+coverage
+*.lcov
+.nyc_output
+
+# Logs
+*.log
+logs/
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# macOS
+.DS_Store
+
+# Docker files
+Dockerfile*
+.dockerignore
+
+# Docs
+*.md
+README.md
+APOLLO_STUDIO.md
+BACKEND_STRUCTURE.md
+GRAPHQL_STRUCTURE.md
+
+# PM2 / ecosystem (not used inside Docker)
+ecosystem.config.js
+
+# Sequelize CLI config (only needed for manual migration runs, not server start)
+.sequelizerc

@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Required for multi-stage Docker builds — produces a self-contained server
+  // in .next/standalone that can be run with `node server.js`.
+  output: 'standalone',
+
   eslint: {
     dirs: ['*/'],
   },
@@ -21,10 +25,13 @@ const nextConfig: NextConfig = {
     ],
   },
   async rewrites() {
+    // BACKEND_URL is set to http://backend:4000 inside Docker (via docker-compose
+    // environment) and falls back to http://localhost:4000 for local development.
+    const backendUrl = process.env.BACKEND_URL ?? 'http://localhost:4000';
     return [
       {
         source: '/api/:path*',
-        destination: 'http://localhost:4000/:path*',
+        destination: `${backendUrl}/:path*`,
       },
     ];
   },

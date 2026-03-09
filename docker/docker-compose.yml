@@ -1,19 +1,110 @@
+# =============================================================================
+# AryaStayMarketplace — Production Docker Compose
+# =============================================================================
+# Usage:
+#   1. Copy .env.example to .env and fill in real values
+#   2. Build images:
+#        docker build -t arya-backend ../backend
+#        docker build -t arya-frontend ../frontend
+#   3. Start stack:
+#        docker compose up -d
+# =============================================================================
+
 services:
+
+  # ---------------------------------------------------------------------------
+  # Redis — session cache / rate-limit store
+  # ---------------------------------------------------------------------------
   redis:
     image: redis:7-alpine
-    container_name: redis
+    init: true
+    container_name: arya-redis
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:6379:6379"
+    # Bind to the internal network only — not exposed to the host
+    networks:
+      - arya-network
     volumes:
       - redis_data:/data
-    command: redis-server --appendonly yes
+    # Enable AOF persistence so data survives container restarts
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 5s
 
+  # ---------------------------------------------------------------------------
+  # Backend — Node.js / Express / GraphQL Yoga
+  # ---------------------------------------------------------------------------
+  backend:
+    image: arya-backend
+    init: true
+    container_name: arya-backend
+    restart: unless-stopped
+    networks:
+      - arya-network
+    ports:
+      # Expose on loopback only — frontend reaches backend via the internal
+      # network; this port is for health-checks and admin tooling only.
+      - "127.0.0.1:4000:4000"
+    env_file:
+      # Never commit .env — copy from .env.example and fill in real values
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      # Redis URL uses the service name "redis" as the hostname (Docker DNS)
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # Frontend — Next.js 15 (standalone output)
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ../frontend
+      args:
+        - NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
+    image: arya-frontend
+    init: true
+    container_name: arya-frontend
+    restart: unless-stopped
+    networks:
+      - arya-network
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: "0.0.0.0"
+      # Next.js rewrites proxy /api/* to this URL (internal Docker DNS name)
+      BACKEND_URL: http://backend:4000
+      NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+# =============================================================================
+# Networks
+# =============================================================================
+networks:
+  arya-network:
+    driver: bridge
+
+# =============================================================================
+# Volumes
+# =============================================================================
 volumes:
   redis_data:
     driver: local
