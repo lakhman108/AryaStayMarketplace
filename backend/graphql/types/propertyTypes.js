@@ -188,6 +188,116 @@ const ListingStepInputType = new GraphQLInputObjectType({
   }
 });
 
+// Property Data Type (for getAllListingStepData query)
+const PropertyDataType = new GraphQLObjectType({
+  name: 'PropertyData',
+  fields: {
+    pro_id: { type: GraphQLInt },
+    pro_status: { type: GraphQLString },
+    structure: { type: GraphQLString },
+    privacy_type: { type: GraphQLString },
+    location: {
+      type: new GraphQLObjectType({
+        name: 'PropertyLocationData',
+        fields: {
+          country: { type: GraphQLString },
+          state: { type: GraphQLString },
+          city: { type: GraphQLString },
+          address_line1: { type: GraphQLString },
+          address_line2: { type: GraphQLString },
+          postal_code: { type: GraphQLString },
+          latitude: { type: GraphQLFloat },
+          longitude: { type: GraphQLFloat },
+        },
+      }),
+    },
+    floor_plan: {
+      type: new GraphQLObjectType({
+        name: 'PropertyFloorPlanData',
+        fields: {
+          bedrooms: { type: GraphQLInt },
+          beds: { type: GraphQLInt },
+          floor_number: { type: GraphQLInt },
+          max_guests: { type: GraphQLInt },
+          adults: { type: GraphQLInt },
+          children: { type: GraphQLInt },
+          infants: { type: GraphQLInt },
+        },
+      }),
+    },
+    bathrooms: {
+      type: new GraphQLList(
+        new GraphQLObjectType({
+          name: 'PropertyBathroomData',
+          fields: {
+            id: { type: GraphQLInt },
+            bathroom_count: { type: GraphQLInt },
+            bathroom_type: { type: GraphQLString },
+          },
+        })
+      ),
+    },
+    photos: {
+      type: new GraphQLList(
+        new GraphQLObjectType({
+          name: 'PropertyPhotoData',
+          fields: {
+            id: { type: GraphQLInt },
+            url: { type: GraphQLString },
+            caption: { type: GraphQLString },
+            is_primary: { type: GraphQLBoolean },
+            order: { type: GraphQLInt },
+          },
+        })
+      ),
+    },
+    title: { type: GraphQLString },
+    description: { type: GraphQLString },
+    your_property: { type: GraphQLString },
+    guest_access: { type: GraphQLString },
+    interaction_guests: { type: GraphQLString },
+    other_details: { type: GraphQLString },
+    property_type: { type: GraphQLString },
+    total_floors: { type: GraphQLInt },
+    listing_floor: { type: GraphQLInt },
+    year_built: { type: GraphQLInt },
+    property_size: { type: GraphQLFloat },
+    size_unit: { type: GraphQLString },
+    instant_book: { type: GraphQLBoolean },
+    pricing: {
+      type: new GraphQLObjectType({
+        name: 'PropertyPricingData',
+        fields: {
+          base_price: { type: GraphQLFloat },
+          currency: { type: GraphQLString },
+          cleaning_fee: { type: GraphQLFloat },
+          service_fee: { type: GraphQLFloat },
+        },
+      }),
+    },
+    weekend_pricing: {
+      type: new GraphQLObjectType({
+        name: 'PropertyWeekendPricingData',
+        fields: {
+          enabled: { type: GraphQLBoolean },
+          weekend_price: { type: GraphQLFloat },
+        },
+      }),
+    },
+    discounts: {
+      type: new GraphQLObjectType({
+        name: 'PropertyDiscountData',
+        fields: {
+          weekly_discount_percent: { type: GraphQLFloat },
+          monthly_discount_percent: { type: GraphQLFloat },
+          early_bird_discount_percent: { type: GraphQLFloat },
+          last_minute_discount_percent: { type: GraphQLFloat },
+        },
+      }),
+    },
+  },
+});
+
 module.exports = {
   PropertyType,
   PropertyListingStepType,
@@ -202,5 +312,6 @@ module.exports = {
   PhotoInputType,
   PricingInputType,
   WeekendPricingInputType,
-  DiscountInputType
+  DiscountInputType,
+  PropertyDataType
 };

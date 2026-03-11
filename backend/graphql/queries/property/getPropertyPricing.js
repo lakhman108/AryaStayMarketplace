@@ -23,7 +23,7 @@ const {
   Pricing Type
 ------------------------------------ */
 const PricingDataType = new GraphQLObjectType({
-  name: 'PropertyPricingData',
+  name: 'PropertyPricingResponseData',
   fields: {
     base_price: { type: GraphQLFloat },
     currency: { type: GraphQLString },
