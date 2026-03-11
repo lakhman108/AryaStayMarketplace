@@ -12,6 +12,7 @@ import {
 } from '@/hooks/use-property';
 import { ArrowLeft, Loader2, Upload, X, Star, Image as ImageIcon } from 'lucide-react';
 import { ListingStep } from '@/lib/graphql/queries/property';
+import Image from 'next/image';
 
 interface PropertyImage {
   pro_pho_id: number;
@@ -202,10 +203,11 @@ export default function PhotoLandingPage({
                   key={image.pro_pho_id}
                   className="group relative aspect-square overflow-hidden rounded-lg"
                 >
-                  <img
+                  <Image
                     src={image.image_url}
                     alt={image.pro_pho_caption || 'Property photo'}
-                    className="h-full w-full object-cover"
+                    fill
+                    className="object-cover"
                   />
                   
                   {image.pro_pho_is_cover && (

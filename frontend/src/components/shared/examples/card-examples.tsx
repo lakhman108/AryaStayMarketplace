@@ -1,8 +1,7 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ExampleSection } from '../example-section';
-import { Badge } from '@/components/ui/badge';
-import { Star, MapPin, Users, Bath, Bed, Wind, Wifi } from 'lucide-react';
+// No unnecessary icons needed
 
 export function CardExamples() {
     return (

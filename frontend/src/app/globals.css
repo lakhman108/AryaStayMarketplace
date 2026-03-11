@@ -191,3 +191,13 @@ select:focus {
 select:hover {
   border-color: #D17036; /* brand-secondary */
 }
+
+/* Hide scrollbar for category bar */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
