@@ -64,14 +64,16 @@ app.use('/auth', authLimiter, authRoutes);
 
 // Add explicit CORS headers for Apollo Studio
 app.use('/graphql', (req, res, next) => {
-  const allowedOrigins = config.allowedOrigins;
+  const allowedOrigins = config.nodeEnv === 'production'
+    ? ['http://localhost:3000', 'http://localhost:3001']
+    : ['http://localhost:3000', 'http://localhost:3001', 'https://studio.apollographql.com', 'https://sandbox.apollo.dev'];
   
   const origin = req.headers.origin;
-  if (allowedOrigins.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
+  if (allowedOrigins.includes(origin) || config.nodeEnv === 'development') {
+    res.setHeader('Access-Control-Allow-Origin', origin || '*');
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Apollo-Require-Preflight');
   }
   
   // Handle preflight
@@ -93,15 +95,15 @@ const yoga = createYoga({
   },
   graphiql: config.nodeEnv === 'development', // Enable GraphiQL in development only
   cors: {
-    origin: config.allowedOrigins,
+    origin: '*', // Allow all origins in development for Apollo Studio
     credentials: true, // Allow cookies
-    methods: ['GET', 'POST', 'OPTIONS']
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Apollo-Require-Preflight']
   },
   logging: false, // Disable GraphQL Yoga logging
   maskedErrors: config.nodeEnv === 'production', // Mask errors in production
-  // Disable introspection in production (prevents schema exploration in Apollo Studio)
-  // Set DISABLE_INTROSPECTION=true in .env to disable introspection
-  // Comment out or set to false to enable introspection for Apollo Studio
+  // Introspection is enabled by default in GraphQL Yoga
+  // Only disable if explicitly set in environment
   plugins: process.env.DISABLE_INTROSPECTION === 'true' ? [
     {
       onValidate({ params, setResult }) {
@@ -133,14 +135,6 @@ app.use('/graphql', graphqlLimiter, yoga);
 
 // Health check endpoint
 app.get('/health', (req, res) => {
-  const allowedOrigins = config.allowedOrigins;
-  
-  const origin = req.headers.origin;
-  if (allowedOrigins.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
-  }
-  
   res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 

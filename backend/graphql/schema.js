@@ -13,6 +13,14 @@ const getPropertySpaceDetails = require('./queries/property/getPropertySpaceDeta
 const getPropertyLocation = require('./queries/property/getPropertyLocation');
 const getPropertyPricing = require('./queries/property/getPropertyPricing');
 const getPropertyHouseRules = require('./queries/property/getPropertyHouseRules');
+const getIncompleteProperties = require('./queries/property/getIncompleteProperties');
+// const getAllListingStepData = require('./queries/property/getAllListingStepData'); // Removed - using individual APIs
+const getPropertyBasics = require('./queries/property/getPropertyBasics');
+const getPropertyFloorPlan = require('./queries/property/getPropertyFloorPlan');
+const getPropertyBathrooms = require('./queries/property/getPropertyBathrooms');
+const getPropertyDescription = require('./queries/property/getPropertyDescription');
+const getPropertyInstantBook = require('./queries/property/getPropertyInstantBook');
+const getPropertyDiscounts = require('./queries/property/getPropertyDiscounts');
 
 // Import User Mutations
 const register = require('./mutations/user/register');
@@ -46,6 +54,13 @@ const RootQuery = new GraphQLObjectType({
     getPropertyProgress,
     getPropertyImages,
     getUserPropertyListings,
+    getIncompleteProperties,
+    getPropertyBasics,
+    getPropertyFloorPlan,
+    getPropertyBathrooms,
+    getPropertyDescription,
+    getPropertyInstantBook,
+    getPropertyDiscounts,
     getPropertySpaceDetails,
     getPropertyLocation,
     getPropertyPricing,

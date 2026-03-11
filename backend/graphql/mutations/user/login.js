@@ -165,7 +165,7 @@ const login = {
         Generate tokens
       ---------------------------- */
       const accessToken = generateAccessToken(userData);
-
+      console.log("accessToken",accessToken);
       /* ---------------------------
         Store refresh token in database
       ---------------------------- */

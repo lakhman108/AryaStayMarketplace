@@ -49,19 +49,20 @@ const getAccessToken = (req) => {
     return req.cookies.accessToken;
   }
 
-  // Fallback to Authorization header (for mobile apps)
-  if (req.headers && req.headers.authorization) {
-    const authHeader = req.headers.authorization;
-    if (authHeader.startsWith('Bearer ')) {
-      return authHeader.substring(7);
-    }
+  // Get headers - handle different request structures
+  const headers = req.headers || req[Object.getOwnPropertySymbols(req).find(s => s.toString() === 'Symbol(kHeaders)')] || {};
+  
+  // Fallback to Authorization header (for mobile apps and Apollo Studio)
+  const authHeader = headers.authorization || headers.Authorization;
+  if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    return authHeader.substring(7);
   }
 
   // Try req.get method (for different request structures)
   if (typeof req.get === 'function') {
-    const authHeader = req.get('authorization');
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      return authHeader.substring(7);
+    const authHeaderFromGet = req.get('authorization');
+    if (authHeaderFromGet && authHeaderFromGet.startsWith('Bearer ')) {
+      return authHeaderFromGet.substring(7);
     }
   }
 
