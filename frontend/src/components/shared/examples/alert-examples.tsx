@@ -5,6 +5,14 @@ import { InfoIcon, CheckCircleIcon, ShieldAlert } from 'lucide-react';
 export function AlertExamples() {
     return (
         <div className="space-y-8">
+            {/* Airbnb Style Alert Section */}
+            <section id="alert">
+                <h2 className="text-xl font-semibold mb-4">Alert</h2>
+                <div className="bg-green-100 text-green-800 px-4 py-3 rounded-lg">
+                    Success message
+                </div>
+            </section>
+
             <ExampleSection title="System Status Alerts">
                 <div className="space-y-4">
                     <Alert variant="success">

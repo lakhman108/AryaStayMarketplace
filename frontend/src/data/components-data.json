@@ -43,6 +43,27 @@
       "icon": "Type"
     },
     {
+      "id": "checkbox",
+      "name": "Checkbox",
+      "description": "Checkbox input for multiple selections",
+      "category": "Form",
+      "icon": "CheckSquare"
+    },
+    {
+      "id": "radio",
+      "name": "Radio",
+      "description": "Radio button for single selection",
+      "category": "Form",
+      "icon": "Circle"
+    },
+    {
+      "id": "select",
+      "name": "Select",
+      "description": "Dropdown selection component",
+      "category": "Form",
+      "icon": "ChevronDown"
+    },
+    {
       "id": "label",
       "name": "Label",
       "description": "Form label component",
@@ -118,6 +139,27 @@
       "description": "Data table with rows and columns",
       "category": "Data",
       "icon": "Table"
+    },
+    {
+      "id": "pagination",
+      "name": "Pagination",
+      "description": "Navigate through multiple pages of content",
+      "category": "Navigation",
+      "icon": "ChevronLeft"
+    },
+    {
+      "id": "progress",
+      "name": "Progress Bar",
+      "description": "Visual indicator of task completion",
+      "category": "Feedback",
+      "icon": "BarChart"
+    },
+    {
+      "id": "rating",
+      "name": "Rating",
+      "description": "Star rating component for reviews and feedback",
+      "category": "Feedback",
+      "icon": "Star"
     },
     {
       "id": "animations",

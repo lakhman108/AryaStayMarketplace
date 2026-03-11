@@ -4,6 +4,16 @@ import { ExampleSection } from '../example-section';
 export function AvatarExamples() {
     return (
         <div className="space-y-12">
+            {/* Airbnb Style Avatar Section */}
+            <section id="avatar">
+                <h2 className="text-xl font-semibold mb-4">Avatar</h2>
+                <img 
+                    className="w-12 h-12 rounded-full object-cover"
+                    src="https://i.pravatar.cc/100"
+                    alt="Avatar"
+                />
+            </section>
+
             <div className="grid gap-8 md:grid-cols-2">
                 <ExampleSection title="Profile Styles">
                     <div className="flex flex-wrap gap-6 items-end">

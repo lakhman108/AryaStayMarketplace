@@ -7,64 +7,84 @@ import { Star, MapPin, Users, Bath, Bed, Wind, Wifi } from 'lucide-react';
 export function CardExamples() {
     return (
         <div className="space-y-12">
+            {/* Airbnb Style Card Section */}
+            <section id="card">
+                <h2 className="text-xl font-semibold mb-4">Card</h2>
+                <div className="bg-white rounded-xl shadow p-5 w-72">
+                    <img
+                        className="rounded-lg mb-3 w-full h-48 object-cover"
+                        src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85"
+                        alt="Ocean View Villa"
+                    />
+                    <p className="font-semibold">Ocean View Villa</p>
+                    <p className="text-sm text-gray-500">₹8,500 night</p>
+                </div>
+            </section>
+
             <ExampleSection title="Property Listing Card">
                 <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                    <Card className="overflow-hidden border-none shadow-lg transition-all hover:shadow-2xl group">
-                        <div className="relative aspect-[4/3] overflow-hidden">
-                            <div className="absolute top-3 left-3 z-10">
-                                <Badge className="bg-white/90 text-brand-primary backdrop-blur-md">Premium</Badge>
-                            </div>
-                            <div className="absolute top-3 right-3 z-10 text-white drop-shadow-md">
-                                <Star className="h-5 w-5 fill-brand-secondary text-brand-secondary" />
-                            </div>
-                            <div className="w-full h-full bg-brand-cream/20 flex items-center justify-center text-muted-foreground italic">
-                                [Villa Image Placeholder]
-                            </div>
+                    <div className="cursor-pointer">
+                        <div className="rounded-xl overflow-hidden">
+                            <img
+                                className="w-full h-64 object-cover"
+                                src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85"
+                                alt="Property"
+                            />
                         </div>
-                        <CardHeader className="p-5 pb-2">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-1 text-xs font-semibold text-brand-secondary uppercase tracking-wider">
-                                    <MapPin className="h-3 w-3" /> Ubud, Bali
-                                </div>
-                                <div className="text-sm font-bold text-brand-primary">$450<span className="text-xs font-normal text-muted-foreground">/night</span></div>
+                        <div className="mt-3 space-y-1">
+                            <div className="flex justify-between text-sm font-semibold">
+                                <span>Goa, India</span>
+                                <span>★ 4.92</span>
                             </div>
-                            <CardTitle className="text-xl group-hover:text-brand-secondary transition-colors">Arya Zen Retreat</CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-5 pt-0">
-                            <div className="flex items-center gap-4 text-xs text-muted-foreground mt-2">
-                                <span className="flex items-center gap-1"><Bed className="h-3 w-3" /> 4 beds</span>
-                                <span className="flex items-center gap-1"><Bath className="h-3 w-3" /> 3 baths</span>
-                                <span className="flex items-center gap-1"><Users className="h-3 w-3" /> 8 guests</span>
-                            </div>
-                        </CardContent>
-                    </Card>
+                            <p className="text-sm text-gray-500">Ocean view</p>
+                            <p className="text-sm text-gray-500">12–17 May</p>
+                            <p className="text-sm font-semibold">₹8,500 night</p>
+                        </div>
+                    </div>
 
-                    <Card className="overflow-hidden border-none shadow-lg hover:shadow-xl transition-all">
-                        <div className="relative aspect-[4/3] bg-brand-primary flex flex-col justify-end p-6 text-white">
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
-                            <div className="relative z-10">
-                                <Badge variant="secondary" className="mb-2">New Listing</Badge>
-                                <h3 className="text-2xl font-bold">Ocean Breeze Villa</h3>
-                                <p className="text-sm opacity-80 flex items-center gap-1"><MapPin className="h-3 w-3" /> Malibu, CA</p>
-                            </div>
+                    <div className="cursor-pointer">
+                        <div className="rounded-xl overflow-hidden">
+                            <img
+                                className="w-full h-64 object-cover"
+                                src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267"
+                                alt="Property"
+                            />
                         </div>
-                        <CardContent className="p-6">
-                            <p className="text-sm text-muted-foreground line-clamp-2">Experience the ultimate coastal escape in this stunning modern villa with private beach access and panoramic views.</p>
-                            <div className="grid grid-cols-2 gap-2 mt-4">
-                                <Badge variant="outline" className="justify-center gap-1 font-normal"><Wind className="h-3 w-3" /> AC</Badge>
-                                <Badge variant="outline" className="justify-center gap-1 font-normal"><Wifi className="h-3 w-3" /> Free Wifi</Badge>
+                        <div className="mt-3 space-y-1">
+                            <div className="flex justify-between text-sm font-semibold">
+                                <span>Manali, India</span>
+                                <span>★ 4.88</span>
                             </div>
-                        </CardContent>
-                        <CardFooter className="p-6 pt-0">
-                            <Button className="w-full">View Details</Button>
-                        </CardFooter>
-                    </Card>
+                            <p className="text-sm text-gray-500">Mountain cabin</p>
+                            <p className="text-sm text-gray-500">15–20 May</p>
+                            <p className="text-sm font-semibold">₹6,200 night</p>
+                        </div>
+                    </div>
+
+                    <div className="cursor-pointer">
+                        <div className="rounded-xl overflow-hidden">
+                            <img
+                                className="w-full h-64 object-cover"
+                                src="https://images.unsplash.com/photo-1493809842364-78817add7ffb"
+                                alt="Property"
+                            />
+                        </div>
+                        <div className="mt-3 space-y-1">
+                            <div className="flex justify-between text-sm font-semibold">
+                                <span>Jaipur, India</span>
+                                <span>★ 4.81</span>
+                            </div>
+                            <p className="text-sm text-gray-500">Heritage stay</p>
+                            <p className="text-sm text-gray-500">18–22 May</p>
+                            <p className="text-sm font-semibold">₹4,900 night</p>
+                        </div>
+                    </div>
                 </div>
             </ExampleSection>
 
             <ExampleSection title="Pricing & Service Cards">
                 <div className="grid gap-6 md:grid-cols-2">
-                    <Card className="border-brand-secondary/20 bg-brand-off-white">
+                    <Card className="border-brand-secondary/20 bg-brand-off-white rounded-xl">
                         <CardHeader>
                             <CardTitle>Management Services</CardTitle>
                             <CardDescription>Tailored for property owners</CardDescription>
@@ -79,11 +99,11 @@ export function CardExamples() {
                             </ul>
                         </CardContent>
                         <CardFooter>
-                            <Button variant="secondary" className="w-full">Get Started</Button>
+                            <Button variant="secondary" className="w-full rounded-lg">Get Started</Button>
                         </CardFooter>
                     </Card>
 
-                    <Card className="bg-brand-primary text-white border-none">
+                    <Card className="bg-brand-primary text-white border-none rounded-xl">
                         <CardHeader>
                             <CardTitle className="text-white">Global Membership</CardTitle>
                             <CardDescription className="text-white/60">Unlock exclusive perks worldwide</CardDescription>
@@ -98,7 +118,7 @@ export function CardExamples() {
                             </ul>
                         </CardContent>
                         <CardFooter>
-                            <Button className="w-full bg-brand-secondary text-white hover:bg-brand-secondary/90 border-none">Become a Member</Button>
+                            <Button className="w-full bg-brand-secondary text-white hover:bg-brand-secondary/90 border-none rounded-lg">Become a Member</Button>
                         </CardFooter>
                     </Card>
                 </div>
@@ -106,7 +126,7 @@ export function CardExamples() {
 
             <ExampleSection title="Basic Cards">
                 <div className="grid gap-4 md:grid-cols-2">
-                    <Card>
+                    <Card className="rounded-xl">
                         <CardHeader>
                             <CardTitle>Basic Title</CardTitle>
                             <CardDescription>Simple description for a basic card structure.</CardDescription>
@@ -115,10 +135,10 @@ export function CardExamples() {
                             <p>Standard card content with the default styles from shadcn/ui.</p>
                         </CardContent>
                         <CardFooter>
-                            <Button variant="outline">Learn More</Button>
+                            <Button variant="outline" className="rounded-lg border-gray-300">Learn More</Button>
                         </CardFooter>
                     </Card>
-                    <Card>
+                    <Card className="rounded-xl">
                         <CardHeader>
                             <CardTitle>Content Only</CardTitle>
                         </CardHeader>

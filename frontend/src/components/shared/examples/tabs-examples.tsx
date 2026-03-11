@@ -8,6 +8,15 @@ import { Label } from '@/components/ui/label';
 export function TabsExamples() {
     return (
         <div className="space-y-12">
+            {/* Airbnb Style Tabs Section */}
+            <section id="tabs">
+                <h2 className="text-xl font-semibold mb-4">Tabs</h2>
+                <div className="flex gap-4 border-b border-gray-200">
+                    <button className="pb-2 border-b-2 border-brand-primary text-brand-primary font-medium">Tab 1</button>
+                    <button className="pb-2 text-gray-600 hover:text-gray-900">Tab 2</button>
+                </div>
+            </section>
+
             <ExampleSection title="Account Settings (Complex)">
                 <Tabs defaultValue="profile" className="w-full max-w-3xl mx-auto">
                     <TabsList className="grid w-full grid-cols-4 bg-brand-cream/20">

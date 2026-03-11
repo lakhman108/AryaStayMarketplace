@@ -156,3 +156,38 @@
     scrollbar-color: #D17036 transparent;
   }
 }
+
+/* Custom checkbox and radio button styles with brand colors */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #513621; /* brand-primary */
+  cursor: pointer;
+}
+
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+  background-color: #513621; /* brand-primary */
+  border-color: #513621; /* brand-primary */
+}
+
+input[type="checkbox"]:focus,
+input[type="radio"]:focus {
+  outline: 2px solid #D17036; /* brand-secondary */
+  outline-offset: 2px;
+}
+
+input[type="checkbox"]:hover,
+input[type="radio"]:hover {
+  border-color: #D17036; /* brand-secondary */
+}
+
+/* Custom select styles with brand colors */
+select:focus {
+  outline: 2px solid #D17036; /* brand-secondary */
+  outline-offset: 2px;
+  border-color: #513621; /* brand-primary */
+}
+
+select:hover {
+  border-color: #D17036; /* brand-secondary */
+}
