@@ -1,49 +1,62 @@
-# Dependencies — reinstalled inside Docker
+# ── Build output ─────────────────────────────────────────────────────────────
+# Exclude the full .next dir BUT keep .next/cache so the CI cache-restore works.
+# The CI workflow writes .next/cache before `docker build`, giving Next.js/SWC
+# its webpack cache and cutting rebuild time significantly.
+.next/
+!.next/cache
+
+# ── Dependencies ─────────────────────────────────────────────────────────────
 node_modules
 
-# Next.js build output — rebuilt inside Docker
-.next
-out
-
-# Environment files — injected at runtime via docker-compose / env_file
-.env
-.env.*
-!.env.example
-
-# Development tooling
-.husky
-.kiro
-.vscode
-
-# Coverage / test artefacts
-coverage
-*.lcov
-.nyc_output
-
-# Git
+# ── Git ───────────────────────────────────────────────────────────────────────
 .git
 .gitignore
 .gitattributes
 
-# Logs
+# ── CI / GitHub ───────────────────────────────────────────────────────────────
+.github
+
+# ── Husky git hooks (dev-only) ────────────────────────────────────────────────
+.husky
+
+# ── Kiro config (dev IDE tool) ───────────────────────────────────────────────
+.kiro
+
+# ── Environment files ─────────────────────────────────────────────────────────
+# Only example file is safe to include (no secrets)
+.env
+.env.local
+.env.*
+!.env.example
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
 *.log
-logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# macOS
+# ── OS junk ───────────────────────────────────────────────────────────────────
 .DS_Store
+Thumbs.db
 
-# Docker files themselves (no need to copy into image)
-Dockerfile*
-.dockerignore
+# ── Editor / IDE ──────────────────────────────────────────────────────────────
+.vscode
+.idea
+*.swp
+*.swo
 
-# Docs (not needed in image)
+# ── Docs ──────────────────────────────────────────────────────────────────────
 *.md
-ARCHITECTURE.md
-BRANDING.md
-CONTRIBUTING.md
-FAVICON-UPDATE.md
-IMPLEMENTATION_SUMMARY.md
-PROPERTY_LISTINGS_USAGE.md
+LICENSE
 
-# GraphQL generated files (rebuilt during npm run build)
-src/__generated__
+# ── GraphQL codegen (codegen.ts runs locally, output is already in src/) ──────
+codegen.ts
+
+# ── Linting / formatting config (not needed at runtime) ───────────────────────
+.prettierignore
+.prettierrc
+eslint.config.mjs
+
+# ── TypeScript build info (generated artefact, not source) ───────────────────
+*.tsbuildinfo
+next-env.d.ts
