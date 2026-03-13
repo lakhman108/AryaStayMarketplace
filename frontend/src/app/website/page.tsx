@@ -17,12 +17,13 @@ export default function WebsitePage() {
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-
-      if (currentScrollY <= 0) {
+      
+      // Expand at the very top, otherwise collapse on scroll down, expand on any scroll up
+      if (currentScrollY <= 20) {
         setIsExpanded(true);
-      } else if (currentScrollY > lastScrollY.current + 5) {
+      } else if (currentScrollY > lastScrollY.current + 2) {
         setIsExpanded(false);
-      } else if (currentScrollY < lastScrollY.current - 15) {
+      } else if (currentScrollY < lastScrollY.current - 2) {
         setIsExpanded(true);
       }
 
@@ -84,7 +85,7 @@ export default function WebsitePage() {
         onExpand={() => setIsExpanded(true)}
       />
 
-      <main className={`transition-all duration-500 ease-in-out ${isExpanded ? 'pt-[250px]' : 'pt-[105px]'} max-w-[2520px] mx-auto flex flex-col gap-10`}>
+      <main className={`transition-all duration-500 ease-in-out ${isExpanded ? 'pt-[250px]' : 'pt-[105px]'} max-w-[1760px] mx-auto px-6 md:px-10 lg:px-16 xl:px-[130px] flex flex-col gap-10`}>
 
         {/* Category Collections with Airbnb spacing */}
         <div className="flex flex-col gap-4">

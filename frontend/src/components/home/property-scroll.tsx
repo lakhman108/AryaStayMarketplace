@@ -41,7 +41,7 @@ export function PropertyScroll({ title, properties }: PropertyScrollProps) {
   return (
     <div className="relative mb-12 group/scroll">
       {/* Header - Matches Airbnb's typography and arrow circle */}
-      <div className="flex items-center justify-between mb-6 px-6 md:px-12 lg:px-20 xl:px-[130px]">
+      <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <h2 className="text-[22px] font-semibold text-[#222222] tracking-tight hover:underline cursor-pointer group/title flex items-center">
             {title}
@@ -73,7 +73,7 @@ export function PropertyScroll({ title, properties }: PropertyScrollProps) {
       <div
         ref={scrollContainerRef}
         onScroll={checkScroll}
-        className="flex gap-3 overflow-x-auto scrollbar-hide scroll-smooth pb-4 px-6 md:px-12 lg:px-20 xl:px-[130px] snap-x snap-mandatory"
+        className="flex gap-3 overflow-x-auto scrollbar-hide scroll-smooth pb-4 snap-x snap-mandatory"
       >
         {properties.map((property) => (
           <PropertyCard key={property.id} property={property} />
@@ -85,8 +85,8 @@ export function PropertyScroll({ title, properties }: PropertyScrollProps) {
           min-[744px]:w-[calc(33.333%-8px)] 
           min-[950px]:w-[calc(25%-9px)] 
           min-[1128px]:w-[calc(20%-9.6px)] 
-          min-[1440px]:w-[calc(15.6%-10px)] 
-          min-[1880px]:w-[calc(13.8%-10px)]">
+          min-[1440px]:w-[calc(16.666%-10px)] 
+          min-[1640px]:w-[calc(14.285%-10.3px)]">
           <div className="w-full aspect-[250/238] border border-neutral-200 rounded-[12px] flex flex-col items-center justify-center gap-8 cursor-pointer transition-all active:scale-95 group/seeall hover:bg-neutral-50/70">
             <div className="relative w-20 h-20">showLeftArrow
               {/* Stacked Images Effect */}

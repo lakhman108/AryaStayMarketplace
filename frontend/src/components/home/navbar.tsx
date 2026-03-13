@@ -84,7 +84,10 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
         duration: 0.4,
         visibility: 'visible',
         ease: 'power2.out',
-        delay: 0.1
+        delay: 0.1,
+        onStart: () => {
+          if (searchCompactRef.current) searchCompactRef.current.style.pointerEvents = 'none';
+        }
       });
       gsap.to(navCenterRef.current, {
         autoAlpha: 1,
@@ -112,7 +115,10 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
         duration: 0.35,
         visibility: 'visible',
         ease: 'power2.out',
-        delay: 0.05
+        delay: 0.05,
+        onStart: () => {
+          if (searchCompactRef.current) searchCompactRef.current.style.pointerEvents = 'auto';
+        }
       });
       gsap.to(navCenterRef.current, {
         autoAlpha: 0,
@@ -144,7 +150,9 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
       )}
 
       {/* 3. Main Header Content - On top of everything (Airbnb-matched padding/sizing) */}
-      <div className="max-w-[2520px] mx-auto px-6 md:px-12 lg:px-12 xl:px-12 h-full relative z-30">
+      {/* 3. Main Header Content - On top of everything (Airbnb-matched padding/sizing) */}
+      {/* 3. Main Header Content - On top of everything (Airbnb-matched padding/sizing) */}
+      <div className="max-w-[1760px] mx-auto px-6 md:px-10 lg:px-12 xl:px-12 h-full relative z-30">
         <div className="flex flex-row items-center justify-between h-20 relative z-40">
           {/* Logo Section - Airbnb: horizontal logo, generous left space */}
           <Link href="/" className="flex items-center transition-transform active:scale-95 shrink-0 min-h-[32px]">
@@ -246,7 +254,8 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
             onExpand();
             setActiveSearchSection('where');
           }}
-          className="top-4 flex items-center bg-white border border-[#DDDDDD] rounded-full py-2 pl-5 pr-2 shadow-[0_1px_2px_rgba(0,0,0,0.08)] hover:shadow-md transition cursor-pointer min-w-[320px] sm:min-w-[360px] gap-3"
+          className={`top-4 flex items-center bg-white border border-[#DDDDDD] rounded-full py-2 pl-5 pr-2 shadow-[0_1px_2px_rgba(0,0,0,0.08)] hover:shadow-md transition cursor-pointer min-w-[320px] sm:min-w-[360px] gap-3 ${isExpanded ? 'pointer-events-none opacity-0 invisible' : 'pointer-events-auto opacity-100 visible'
+            }`}
         >
           <div className="flex items-center gap-2 pl-2">
             <div className="w-5 h-5 relative">
@@ -269,7 +278,8 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
         {/* Expanded Search Bar Container */}
         <div
           ref={searchExpandedRef}
-          className="top-[96px] w-full max-w-[900px] px-6 pointer-events-auto"
+          className={`top-[96px] w-full max-w-[900px] px-6 pointer-events-auto transition-all duration-300 ${!isExpanded ? 'pointer-events-none opacity-0 invisible' : 'pointer-events-auto opacity-100 visible'
+            }`}
         >
           <div
             className={`relative border rounded-full flex flex-row items-center transition-all h-[62px] ${activeSearchSection ? 'bg-[#ebebeb] border-transparent shadow-none' : 'bg-white border-neutral-200 shadow-[0_3px_12px_rgba(0,0,0,0.08)]'

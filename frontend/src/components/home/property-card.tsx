@@ -26,8 +26,8 @@ export function PropertyCard({ property }: PropertyCardProps) {
       min-[744px]:w-[calc(33.333%-8px)] 
       min-[950px]:w-[calc(25%-9px)] 
       min-[1128px]:w-[calc(20%-9.6px)] 
-      min-[1440px]:w-[calc(15.6%-10px)] 
-      min-[1880px]:w-[calc(13.8%-10px)]">
+      min-[1440px]:w-[calc(16.666%-10px)] 
+      min-[1640px]:w-[calc(14.285%-10.3px)]">
       {/* Image Container */}
       <div className="aspect-[250/238] relative overflow-hidden rounded-[12px] bg-neutral-100">
         {/* Main Image */}
