@@ -17,15 +17,15 @@ export default function WebsitePage() {
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      
+
       if (currentScrollY <= 0) {
         setIsExpanded(true);
       } else if (currentScrollY > lastScrollY.current + 5) {
         setIsExpanded(false);
-      } else if (currentScrollY < lastScrollY.current - 5) {
+      } else if (currentScrollY < lastScrollY.current - 15) {
         setIsExpanded(true);
       }
-      
+
       lastScrollY.current = currentScrollY;
     };
 
@@ -78,29 +78,29 @@ export default function WebsitePage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar 
-        onAuthOpen={openAuth} 
-        isExpanded={isExpanded} 
-        onExpand={() => setIsExpanded(true)} 
+      <Navbar
+        onAuthOpen={openAuth}
+        isExpanded={isExpanded}
+        onExpand={() => setIsExpanded(true)}
       />
 
-      <main className={`transition-all duration-500 ease-in-out ${isExpanded ? 'pt-[190px]' : 'pt-[105px]'} max-w-[2520px] mx-auto xl:px-20 md:px-10 sm:px-2 px-4 pb-20`}>
-        
+      <main className={`transition-all duration-500 ease-in-out ${isExpanded ? 'pt-[250px]' : 'pt-[105px]'} max-w-[2520px] mx-auto flex flex-col gap-10`}>
+
         {/* Category Collections with Airbnb spacing */}
-        <div className="flex flex-col gap-6">
-          <PropertyScroll 
-            title="Stay in North Goa" 
-            properties={northGoaProperties} 
+        <div className="flex flex-col gap-4">
+          <PropertyScroll
+            title="Stay in North Goa"
+            properties={northGoaProperties}
           />
-          
-          <PropertyScroll 
-            title="Popular homes in Udaipur" 
-            properties={udaipurProperties} 
+
+          <PropertyScroll
+            title="Popular homes in Udaipur"
+            properties={udaipurProperties}
           />
-          
-          <PropertyScroll 
-            title="Available next month in South Goa" 
-            properties={southGoaProperties} 
+
+          <PropertyScroll
+            title="Available next month in South Goa"
+            properties={southGoaProperties}
           />
         </div>
 

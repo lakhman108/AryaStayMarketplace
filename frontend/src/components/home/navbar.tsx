@@ -95,6 +95,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
         ease: 'power2.out'
       });
     } else {
+      gsap.killTweensOf([searchCompactRef.current, searchExpandedRef.current, navCenterRef.current]);
       gsap.to(searchExpandedRef.current, {
         autoAlpha: 0,
         y: -30,
@@ -125,12 +126,12 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-300 ease-in-out ${isExpanded ? 'h-[175px]' : 'h-20'
+      className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-300 ease-in-out ${isExpanded ? 'h-[203px]' : 'h-20'
         }`}
     >
       {/* 1. Gradient Header Background - Subtle transition from white to off-white for depth */}
       <div
-        className={`absolute inset-0 bg-gradient-to-b from-white via-white to-neutral-50 transition-all duration-300 ${isExpanded ? 'h-[175px]' : 'h-20 shadow-sm'
+        className={`absolute inset-0 border-b-2 border-[#DDDDDD] bg-gradient-to-b from-white via-white to-neutral-100 transition-all duration-300 ${isExpanded ? 'h-[203px]' : 'h-20 shadow-sm'
           } z-20`}
       />
 
@@ -142,76 +143,76 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
         ></div>
       )}
 
-      {/* 3. Main Header Content - On top of everything */}
-      <div className="max-w-[2520px] mx-auto xl:px-20 md:px-10 sm:px-2 px-4 h-full relative z-30">
+      {/* 3. Main Header Content - On top of everything (Airbnb-matched padding/sizing) */}
+      <div className="max-w-[2520px] mx-auto px-6 md:px-12 lg:px-12 xl:px-12 h-full relative z-30">
         <div className="flex flex-row items-center justify-between h-20 relative z-40">
-          {/* Logo Section */}
-          <Link href="/" className="flex items-center gap-2 transition-transform active:scale-95 shrink-0">
-            <div className="relative h-10 w-32">
+          {/* Logo Section - Airbnb: horizontal logo, generous left space */}
+          <Link href="/" className="flex items-center transition-transform active:scale-95 shrink-0 min-h-[32px]">
+            <div className="relative h-12 w-[120px] sm:h-12 sm:w-[140px] md:h-12 md:w-[160px]">
               <Image
                 src="/logo-brown.svg"
                 alt="Arya Stay"
                 fill
-                className="object-contain"
+                className="object-contain object-left"
                 priority
               />
             </div>
           </Link>
 
-          {/* Right Section */}
-          <div className="flex flex-row items-center gap-1 shrink-0">
+          {/* Right Section - Airbnb: consistent icon size, 12px gap between items */}
+          <div className="flex flex-row items-center gap-3 shrink-0">
             <button
               onClick={() => onAuthOpen('signup', true)}
-              className="hidden md:block text-[14px] font-semibold py-3 px-4 rounded-full hover:bg-neutral-100/80 transition whitespace-nowrap text-neutral-800"
+              className="hidden xl:block text-[14px] font-semibold py-2.5 px-4 rounded-full hover:bg-neutral-100 transition whitespace-nowrap text-neutral-800"
             >
               Become a host
             </button>
-            <button className="p-3 hover:bg-neutral-100/80 rounded-full transition">
-              <Globe size={18} className="text-neutral-700" />
+            <button
+              className="size-10 flex items-center justify-center rounded-full bg-neutral-100 hover:bg-neutral-200 transition flex-shrink-0"
+              aria-label="Language and region"
+            >
+              <Globe size={18} className="text-neutral-700" strokeWidth={2} />
             </button>
-
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-[12px] border border-[#DDDDDD] hover:shadow-md rounded-full flex items-center transition bg-white ml-2 relative"
+              className="size-10 flex items-center justify-center rounded-full hover:shadow-md transition bg-neutral-100 hover:bg-neutral-200 flex-shrink-0"
+              aria-label="Menu"
             >
-              <Menu size={16} className="text-[#222222] stroke-[2px]" />
+              <Menu size={18} className="text-neutral-800" strokeWidth={2} />
             </button>
           </div>
         </div>
 
-        {/* Center Container for Expanded Tabs */}
+        {/* Center Container for Expanded Tabs - Airbnb: ~32px gap between tabs, consistent icon size */}
         <div
           ref={navCenterRef}
-          className="hidden md:flex items-center gap-10 top-0 mt-4 pointer-events-auto"
+          className="hidden md:flex items-center gap-8 top-0 mt-4 pointer-events-auto"
         >
           {/* Homes Tab */}
           <div className="flex flex-col items-center group cursor-pointer relative">
             <div className="flex flex-row items-center gap-2 pb-3">
-              <div className="w-8 h-8 relative">
+              <div className="w-8 h-8 flex-shrink-0 flex items-center justify-center">
                 <svg viewBox="0 0 32 32" className="w-full h-full">
                   <path d="M16 1L1 16h4v15h22V16h4L16 1z" fill="#D17036" />
                   <path d="M14 31h4v-8h-4z" fill="#513621" />
                 </svg>
               </div>
-              <span className="text-[16px] font-semibold text-neutral-900">Homes</span>
+              <span className="text-[16px] font-semibold text-[#222222]">Homes</span>
             </div>
-            {/* Active Indicator Line */}
-            <div className="absolute bottom-0 w-full h-[2px] bg-neutral-900 rounded-full"></div>
+            <div className="absolute bottom-0 w-full h-[2px] bg-[#222222] rounded-full" />
           </div>
 
           {/* Experiences Tab */}
           <div className="flex flex-col items-center group cursor-pointer opacity-60 hover:opacity-100 transition relative">
             <div className="flex flex-row items-center gap-2 pb-3">
-              <div className="relative">
-                <div className="w-9 h-9 flex items-center justify-center">
-                  <svg viewBox="0 0 32 32" className="w-8 h-8">
-                    <path d="M16 0C11.58 0 8 3.58 8 8c0 3.32 2.03 6.16 4.9 7.3L11 26c-.3 1.8 1.1 3.4 2.9 3.4h4.2c1.8 0 3.2-1.6 2.9-3.4l-1.9-10.7c2.87-1.14 4.9-3.98 4.9-7.3 0-4.42-3.58-8-8-8z" fill="#FF5A5F" />
-                    <path d="M11 26l-.3 1.8c-.1.6.4 1.2 1 1.2h8.6c.6 0 1.1-.6 1-1.2l-.3-1.8H11z" fill="#484848" opacity="0.8" />
-                    <circle cx="16" cy="8" r="4" fill="white" opacity="0.3" />
-                  </svg>
-                </div>
-                <div className="absolute -top-3 -right-6 bg-[#3C3C3C] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] shadow-sm flex items-center gap-0.5">
-                  <span className="text-[7px]">HPW</span> NEW
+              <div className="relative w-8 h-8 flex-shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 32 32" className="w-full h-full">
+                  <path d="M16 0C11.58 0 8 3.58 8 8c0 3.32 2.03 6.16 4.9 7.3L11 26c-.3 1.8 1.1 3.4 2.9 3.4h4.2c1.8 0 3.2-1.6 2.9-3.4l-1.9-10.7c2.87-1.14 4.9-3.98 4.9-7.3 0-4.42-3.58-8-8-8z" fill="#FF5A5F" />
+                  <path d="M11 26l-.3 1.8c-.1.6.4 1.2 1 1.2h8.6c.6 0 1.1-.6 1-1.2l-.3-1.8H11z" fill="#484848" opacity="0.8" />
+                  <circle cx="16" cy="8" r="4" fill="white" opacity="0.3" />
+                </svg>
+                <div className="absolute -top-2.5 -right-5 bg-[#3C3C3C] text-white text-[9px] font-bold px-1.5 py-0.5 rounded leading-tight">
+                  NEW
                 </div>
               </div>
               <span className="text-[16px] font-medium text-neutral-800">Experiences</span>
@@ -221,17 +222,15 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
           {/* Services Tab */}
           <div className="flex flex-col items-center group cursor-pointer opacity-60 hover:opacity-100 transition relative">
             <div className="flex flex-row items-center gap-2 pb-3">
-              <div className="relative">
-                <div className="w-9 h-9 flex items-center justify-center">
-                  <svg viewBox="0 0 64 64" className="w-8 h-8">
-                    <path d="M32 8c-13.25 0-24 10.75-24 24h48c0-13.25-10.75-24-24-24z" fill="#4A4A4A" />
-                    <path d="M32 4s-2 0-2 2v2h4V6s0-2-2-2z" fill="#9B9B9B" />
-                    <rect x="6" y="32" width="52" height="4" rx="2" fill="#222222" />
-                    <circle cx="32" cy="12" r="1.5" fill="white" opacity="0.4" />
-                  </svg>
-                </div>
-                <div className="absolute -top-3 -right-6 bg-[#3C3C3C] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] shadow-sm flex items-center gap-0.5">
-                  <span className="text-[7px]">HPW</span> NEW
+              <div className="relative w-8 h-8 flex-shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 64 64" className="w-8 h-8">
+                  <path d="M32 8c-13.25 0-24 10.75-24 24h48c0-13.25-10.75-24-24-24z" fill="#4A4A4A" />
+                  <path d="M32 4s-2 0-2 2v2h4V6s0-2-2-2z" fill="#9B9B9B" />
+                  <rect x="6" y="32" width="52" height="4" rx="2" fill="#222222" />
+                  <circle cx="32" cy="12" r="1.5" fill="white" opacity="0.4" />
+                </svg>
+                <div className="absolute -top-2.5 -right-5 bg-[#3C3C3C] text-white text-[9px] font-bold px-1.5 py-0.5 rounded leading-tight">
+                  NEW
                 </div>
               </div>
               <span className="text-[16px] font-medium text-neutral-800">Services</span>
@@ -247,7 +246,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
             onExpand();
             setActiveSearchSection('where');
           }}
-          className="top-[14px] flex items-center bg-white border border-neutral-200 rounded-full py-1.5 pl-4 pr-1.5 shadow-sm hover:shadow-md transition cursor-pointer min-w-[360px] gap-3"
+          className="top-4 flex items-center bg-white border border-[#DDDDDD] rounded-full py-2 pl-5 pr-2 shadow-[0_1px_2px_rgba(0,0,0,0.08)] hover:shadow-md transition cursor-pointer min-w-[320px] sm:min-w-[360px] gap-3"
         >
           <div className="flex items-center gap-2 pl-2">
             <div className="w-5 h-5 relative">
@@ -270,10 +269,10 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
         {/* Expanded Search Bar Container */}
         <div
           ref={searchExpandedRef}
-          className="top-[82px] w-full max-w-[850px] px-6 pointer-events-auto"
+          className="top-[96px] w-full max-w-[900px] px-6 pointer-events-auto"
         >
           <div
-            className={`relative border rounded-full flex flex-row items-center transition-all h-[66px] ${activeSearchSection ? 'bg-[#ebebeb] border-transparent shadow-none' : 'bg-white border-neutral-200 shadow-[0_3px_12px_rgba(0,0,0,0.08)]'
+            className={`relative border rounded-full flex flex-row items-center transition-all h-[62px] ${activeSearchSection ? 'bg-[#ebebeb] border-transparent shadow-none' : 'bg-white border-neutral-200 shadow-[0_3px_12px_rgba(0,0,0,0.08)]'
               }`}
           >
             {/* Sliding Highlight Pill */}
@@ -336,8 +335,8 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
                   transition: 'all 0.45s cubic-bezier(0.2, 0, 0, 1)'
                 }}
                 className={`flex items-center justify-center gap-2 rounded-full active:scale-95 z-30 shrink-0 ${activeSearchSection
-                    ? 'py-3.5 px-6 ml-4 bg-brand-secondary text-white shadow-[0_4px_12px_rgba(0,0,0,0.25)]'
-                    : 'w-12 h-12 ml-4 bg-brand-secondary text-white hover:bg-opacity-95'
+                  ? 'py-3.5 px-6 ml-4 bg-brand-secondary text-white shadow-[0_4px_12px_rgba(0,0,0,0.25)]'
+                  : 'w-12 h-12 ml-4 bg-brand-secondary text-white hover:bg-opacity-95'
                   }`}
               >
                 <Search size={18} strokeWidth={4} />
@@ -362,7 +361,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
       {isMenuOpen && (
         <div className="fixed inset-0 z-[70]">
           <div className="absolute inset-0" onClick={() => setIsMenuOpen(false)}></div>
-          <div className="absolute top-[80px] right-20 w-[240px] bg-white rounded-xl shadow-[0_2px_16px_rgba(0,0,0,0.12)] border border-neutral-100 py-2 animate-in fade-in zoom-in duration-200">
+          <div className="absolute top-[80px] right-6 sm:right-6 md:right-12 lg:right-16 xl:right-24 w-[240px] bg-white rounded-xl shadow-[0_2px_16px_rgba(0,0,0,0.12)] border border-neutral-100 py-2 animate-in fade-in zoom-in duration-200">
             <div className="flex flex-col">
               <button onClick={() => { onAuthOpen('signup'); setIsMenuOpen(false); }} className="px-4 py-3 text-left text-sm font-semibold hover:bg-neutral-100 transition">Sign up</button>
               <button onClick={() => { onAuthOpen('login'); setIsMenuOpen(false); }} className="px-4 py-3 text-left text-sm hover:bg-neutral-100 transition">Log in</button>
