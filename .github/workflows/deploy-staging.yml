@@ -1,0 +1,101 @@
+name: Deploy to Staging ArayaStay
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - '.github/workflows/deploy-staging.yml'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  # ── Job 1: Backend ────────────────────────────────────────────────────────
+  deploy-backend:
+    name: Build, Push & Deploy Backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: ghcr.io/${{ secrets.REGISTRY_USERNAME }}/arayastay-backend:staging
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Trigger Dokploy Backend Webhook
+        run: curl -f -X GET "${{ secrets.DOKPLOY_BACKEND_WEBHOOK_URL }}"
+
+  # ── Job 2: Frontend (runs after backend succeeds) ─────────────────────────
+  deploy-frontend:
+    name: Build, Push & Deploy Frontend
+    runs-on: ubuntu-latest
+    needs: deploy-backend          # waits for backend job to pass
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: frontend/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('frontend/package-lock.json') }}-${{ hashFiles('frontend/src/**/*.ts','frontend/src/**/*.tsx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('frontend/package-lock.json') }}-
+            ${{ runner.os }}-nextjs-
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: ghcr.io/${{ secrets.REGISTRY_USERNAME }}/arayastay-frontend:staging
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+          build-args: |
+            NEXT_PUBLIC_APP_URL=${{ secrets.STAGING_NEXT_PUBLIC_APP_URL }}
+            NEXT_PUBLIC_API_URL=${{ secrets.STAGING_NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_GRAPHQL_URL=${{ secrets.STAGING_NEXT_PUBLIC_GRAPHQL_URL }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ secrets.STAGING_NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+            NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=${{ secrets.STAGING_NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}
+
+      - name: Extract Next.js cache from built image
+        run: |
+          CONTAINER_ID="$(docker create ghcr.io/${{ secrets.REGISTRY_USERNAME }}/arayastay-frontend:staging)"
+          mkdir -p frontend/.next
+          docker cp "${CONTAINER_ID}:/app/.next/cache" frontend/.next/cache || true
+          docker rm "${CONTAINER_ID}"
+
+      - name: Trigger Dokploy Frontend Webhook
+        run: curl -f -X GET "${{ secrets.DOKPLOY_FRONTEND_WEBHOOK_URL }}"

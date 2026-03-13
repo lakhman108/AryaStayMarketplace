@@ -8,14 +8,14 @@ let isConnected = false;
  * Initialize Redis client
  */
 const initRedis = async () => {
-  if (!process.env.REDIS_URL && process.env.NODE_ENV !== 'production') {
-    logger.info('Redis not configured - caching disabled');
+  if (!process.env.REDIS_URL) {
+    logger.info('Redis not configured (REDIS_URL not set) - caching disabled');
     return;
   }
 
   try {
     client = redis.createClient({
-      url: process.env.REDIS_URL || 'redis://localhost:6379',
+      url: process.env.REDIS_URL,
       socket: {
         reconnectStrategy: (retries) => {
           if (retries > 10) {
