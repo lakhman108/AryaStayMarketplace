@@ -4,6 +4,7 @@ const { GraphQLSchema, GraphQLObjectType } = require('graphql');
 const getAllUsers = require('./queries/user/getAllUsers');
 const getUserById = require('./queries/user/getUserById');
 const getMe = require('./queries/user/getMe');
+const checkEmail = require('./queries/user/checkEmail');
 
 // Import Property Queries
 const getPropertyProgress = require('./queries/property/getPropertyProgress');
@@ -51,6 +52,7 @@ const RootQuery = new GraphQLObjectType({
     getAllUsers,
     getUserById,
     getMe,
+    checkEmail,
     getPropertyProgress,
     getPropertyImages,
     getUserPropertyListings,

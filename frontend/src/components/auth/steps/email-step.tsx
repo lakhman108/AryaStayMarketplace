@@ -1,25 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { Mail, ChevronDown, Facebook, Apple, Loader2, Smartphone } from 'lucide-react';
+import { Mail, Facebook, Apple, Loader2, Smartphone } from 'lucide-react';
 import type { AuthMode } from '../auth-flow';
-import Image from 'next/image';
-import countryList from 'country-codes-list';
-import { useGoogleAuth } from '@/hooks/use-auth';
+import { useCheckEmail, useGoogleAuth, useResendVerification } from '@/hooks/use-auth';
 import { Alert } from '@/components/ui/alert';
-
-const countriesData = countryList.customList('countryNameEn', '{countryNameEn} ({countryCallingCode})');
-const countryCodes = countryList.customList('countryNameEn', '+{countryCallingCode}');
-
-const countries = Object.entries(countriesData).map(([name, label]) => ({
-  name,
-  label,
-  code: countryCodes[name]
-})).sort((a, b) => a.name.localeCompare(b.name));
+import { toast } from 'sonner';
+import Image from 'next/image';
 
 const emailSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -27,20 +18,19 @@ const emailSchema = z.object({
 
 type EmailFormData = z.infer<typeof emailSchema>;
 
-// Email Step Schema
+export type EmailCheckResult = 'login' | 'signup' | 'verify';
 
 interface EmailStepProps {
-  onSubmit: (email: string, mode: AuthMode) => void;
+  onSubmit: (email: string, mode: AuthMode, checkResult?: EmailCheckResult) => void;
   isHostIntent?: boolean;
 }
 
 export function EmailStep({ onSubmit, isHostIntent }: EmailStepProps) {
-  const [mode] = useState<AuthMode>(isHostIntent ? 'signup' : 'login');
-  const [inputMode, setInputMode] = useState<'phone' | 'email'>('phone');
-  const [selectedCountry, setSelectedCountry] = useState(countries.find(c => c.name === 'India') || countries[0]);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const { mutate: googleAuth, error: googleError } = useGoogleAuth();
+  const { mutateAsync: checkEmail, isPending: isChecking } = useCheckEmail();
+  const { mutate: resendCode } = useResendVerification();
 
   const {
     register,
@@ -50,14 +40,32 @@ export function EmailStep({ onSubmit, isHostIntent }: EmailStepProps) {
     resolver: zodResolver(emailSchema),
   });
 
-  const handleFormSubmit = (data: EmailFormData) => {
-    onSubmit(data.email, mode);
+  const handleFormSubmit = async (data: EmailFormData) => {
+    try {
+      const response = await checkEmail({ email: data.email });
+      const emailData = response?.checkEmail?.data;
+
+      if (!emailData?.exists) {
+        // Email not registered → go to register step
+        onSubmit(data.email, 'signup', 'signup');
+      } else if (emailData.exists && !emailData.emailVerified) {
+        // Registered but not verified → go to verification step
+        toast.info('Please verify your email to continue.');
+        resendCode({ email: data.email });
+        onSubmit(data.email, 'login', 'verify');
+      } else {
+        // Registered and verified → go to password step
+        onSubmit(data.email, 'login', 'login');
+      }
+    } catch {
+      // On error, default to password step
+      toast.error('Something went wrong. Please try again.');
+    }
   };
 
   const handleGoogleLogin = () => {
     setIsGoogleLoading(true);
     
-    // Initialize Google Sign-In
     if (typeof window !== 'undefined' && (window as Window & { google?: { accounts: { id: { initialize: (config: { client_id?: string; callback: (response: { credential: string }) => void }) => void; prompt: () => void } } } }).google) {
       const google = (window as unknown as Window & { google: { accounts: { id: { initialize: (config: { client_id?: string; callback: (response: { credential: string }) => void }) => void; prompt: () => void } } } }).google;
       
@@ -78,7 +86,6 @@ export function EmailStep({ onSubmit, isHostIntent }: EmailStepProps) {
       google.accounts.id.prompt();
     } else {
       setIsGoogleLoading(false);
-      // Google Sign-In not loaded
     }
   };
 
@@ -95,54 +102,18 @@ export function EmailStep({ onSubmit, isHostIntent }: EmailStepProps) {
       )}
 
       <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
-        {/* Airbnb-style Grouped Inputs */}
-        {inputMode === 'phone' ? (
-          <div className="rounded-lg border border-[#B0B0B0] overflow-hidden focus-within:ring-[2px] focus-within:ring-[#222222] transition-all">
-            <div className="relative p-3.5 border-b border-[#B0B0B0] bg-white group cursor-pointer hover:bg-neutral-50 transition-colors">
-              <div className="text-[12px] font-normal text-[#717171]">Country/Region</div>
-              <div className="flex items-center justify-between pt-0.5">
-                <span className="text-[16px] text-[#222222]">{selectedCountry.name} ({selectedCountry.code})</span>
-                <ChevronDown size={20} className="text-[#222222]" />
-              </div>
-              {/* Native select overlay for accessibility and functionality */}
-              <select
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                value={selectedCountry.name}
-                onChange={(e) => {
-                  const country = countries.find(c => c.name === e.target.value);
-                  if (country) setSelectedCountry(country);
-                }}
-              >
-                {countries.map((c) => (
-                  <option key={c.name} value={c.name}>
-                    {c.name} ({c.code})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="relative pt-[18px] pb-2.5 px-3.5 bg-white group">
-               <div className="text-[12px] font-normal text-[#717171] absolute top-2 left-3.5 opacity-0 group-focus-within:opacity-100 transition-opacity">Phone number</div>
-               <input
-                  {...register('email')}
-                  type="tel"
-                  placeholder="Phone number"
-                  className="w-full text-[16px] text-[#222222] bg-transparent border-none outline-none placeholder:text-[#717171] focus:placeholder-transparent"
-               />
-            </div>
+        <div className="rounded-lg border border-[#B0B0B0] overflow-hidden focus-within:ring-[2px] focus-within:ring-[#222222] transition-all">
+          <div className="relative pt-[18px] pb-2.5 px-3.5 bg-white group">
+             <div className="text-[12px] font-normal text-[#717171] absolute top-2 left-3.5 opacity-0 group-focus-within:opacity-100 transition-opacity">Email</div>
+             <input
+                {...register('email')}
+                type="email"
+                placeholder="Email"
+                disabled={isChecking}
+                className="w-full text-[16px] text-[#222222] bg-transparent border-none outline-none placeholder:text-[#717171] focus:placeholder-transparent disabled:opacity-50"
+             />
           </div>
-        ) : (
-          <div className="rounded-lg border border-[#B0B0B0] overflow-hidden focus-within:ring-[2px] focus-within:ring-[#222222] transition-all">
-            <div className="relative pt-[18px] pb-2.5 px-3.5 bg-white group">
-               <div className="text-[12px] font-normal text-[#717171] absolute top-2 left-3.5 opacity-0 group-focus-within:opacity-100 transition-opacity">Email</div>
-               <input
-                  {...register('email')}
-                  type="email"
-                  placeholder="Email"
-                  className="w-full text-[16px] text-[#222222] bg-transparent border-none outline-none placeholder:text-[#717171] focus:placeholder-transparent"
-               />
-            </div>
-          </div>
-        )}
+        </div>
         
         {errors.email && (
           <p className="text-xs text-brand-secondary font-medium ml-1">
@@ -151,14 +122,22 @@ export function EmailStep({ onSubmit, isHostIntent }: EmailStepProps) {
         )}
 
         <div className="text-[12px] text-[#222222] leading-[16px]">
-          We&apos;ll call or text you to confirm your number. Standard message and data rates apply. <span className="font-semibold underline cursor-pointer">Privacy Policy</span>
+          We&apos;ll check if you have an account. If not, we&apos;ll help you create one. <span className="font-semibold underline cursor-pointer">Privacy Policy</span>
         </div>
 
         <Button 
           type="submit" 
+          disabled={isChecking}
           className="w-full h-[48px] text-[16px] font-semibold bg-brand-secondary hover:bg-brand-secondary/90 transition shadow-none rounded-lg text-white"
         >
-          Continue
+          {isChecking ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              Checking...
+            </>
+          ) : (
+            'Continue'
+          )}
         </Button>
       </form>
 
@@ -194,24 +173,23 @@ export function EmailStep({ onSubmit, isHostIntent }: EmailStepProps) {
           <span className="text-[14px] font-semibold text-[#222222]">Continue with Apple</span>
         </button>
 
-        {/* Phone/Email Toggle */}
-        <button 
-          type="button" 
-          onClick={() => setInputMode(inputMode === 'phone' ? 'email' : 'phone')}
-          className="w-full h-[48px] border border-[#222222] rounded-lg flex items-center justify-center relative hover:bg-neutral-50 transition"
-        >
-          <div className="absolute left-6">
-            {inputMode === 'phone' ? <Mail size={20} /> : <Smartphone size={20} />}
-          </div>
-          <span className="text-[14px] font-semibold text-[#222222]">
-            Continue with {inputMode === 'phone' ? 'email' : 'phone'}
-          </span>
-        </button>
-
         {/* Facebook */}
         <button type="button" className="w-full h-[48px] border border-[#222222] rounded-lg flex items-center justify-center relative hover:bg-neutral-50 transition">
           <Facebook className="absolute left-6 text-[#1877F2]" size={20} fill="#1877F2" />
           <span className="text-[14px] font-semibold text-[#222222]">Continue with Facebook</span>
+        </button>
+
+        {/* Phone */}
+        <button 
+          type="button" 
+          className="w-full h-[48px] border border-[#222222] rounded-lg flex items-center justify-center relative hover:bg-neutral-50 transition"
+        >
+          <div className="absolute left-6">
+            <Smartphone size={20} />
+          </div>
+          <span className="text-[14px] font-semibold text-[#222222]">
+            Continue with phone
+          </span>
         </button>
       </div>
     </div>

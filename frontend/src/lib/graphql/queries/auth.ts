@@ -14,6 +14,7 @@ export {
   RefreshTokenDocument,
   GoogleAuthDocument,
   GetMeDocument,
+  CheckEmailDocument,
   type RegisterMutation,
   type RegisterMutationVariables,
   type LoginMutation,
@@ -27,4 +28,6 @@ export {
   type GoogleAuthMutation,
   type GoogleAuthMutationVariables,
   type GetMeQuery,
+  type CheckEmailQuery,
+  type CheckEmailQueryVariables,
 } from '../generated/graphql';

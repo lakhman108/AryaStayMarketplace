@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AuthService } from '@/services/auth.service';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 /**
  * Hook to get current authenticated user
@@ -43,6 +44,15 @@ export const useAuth = () => {
 };
 
 /**
+ * Hook for checking email registration status
+ */
+export const useCheckEmail = () => {
+  return useMutation({
+    mutationFn: AuthService.checkEmail,
+  });
+};
+
+/**
  * Hook for user registration
  */
 export const useRegister = () => {
@@ -77,7 +87,13 @@ export const useLogin = () => {
     mutationFn: AuthService.login,
     onSuccess: (data) => {
       if (!data?.login?.success && data?.login?.data?.user?.requiresVerification) {
+        toast.info('Please verify your email before logging in.');
         router.push(`/website/verify-email?email=${data.login.data.user.usr_email}`);
+        return;
+      }
+
+      if (!data?.login?.success) {
+        toast.error(data?.login?.message || 'Login failed. Please try again.');
         return;
       }
 
@@ -101,8 +117,13 @@ export const useLogin = () => {
         });
 
         queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+        toast.success('Login successful!');
         router.push('/dashboard');
       }
+    },
+    onError: (error) => {
+      const message = error instanceof Error ? error.message : 'Login failed. Please try again.';
+      toast.error(message);
     },
   });
 };
@@ -131,7 +152,6 @@ export const useLogout = () => {
  * Hook for email verification
  */
 export const useVerifyEmail = () => {
-  const router = useRouter();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -139,8 +159,12 @@ export const useVerifyEmail = () => {
     onSuccess: (data) => {
       if (data?.verifyEmail?.success) {
         queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
-        router.push('/dashboard');
+        toast.success('Email verified successfully!');
       }
+    },
+    onError: (error) => {
+      const message = error instanceof Error ? error.message : 'Verification failed. Please try again.';
+      toast.error(message);
     },
   });
 };

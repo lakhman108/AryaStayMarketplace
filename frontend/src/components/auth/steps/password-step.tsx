@@ -7,6 +7,7 @@ import { useLogin } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
 import { Loader2 } from 'lucide-react';
+import { useState } from 'react';
 
 const passwordSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
@@ -17,20 +18,14 @@ type PasswordFormData = z.infer<typeof passwordSchema>;
 interface PasswordStepProps {
   email: string;
   onSuccess: () => void;
+  onRequiresVerification?: () => void;
 }
 
 /**
  * Password Step Component
  * Login password entry step
- * 
- * Following rulebook:
- * - Component-first architecture
- * - Business logic in hooks
- * - Form validation with React Hook Form + Zod
  */
-import { useState } from 'react';
-
-export function PasswordStep({ email, onSuccess }: PasswordStepProps) {
+export function PasswordStep({ email, onSuccess, onRequiresVerification }: PasswordStepProps) {
   const { mutate: login, isPending, error } = useLogin();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -47,6 +42,10 @@ export function PasswordStep({ email, onSuccess }: PasswordStepProps) {
       { email, password: data.password },
       {
         onSuccess: (response) => {
+          if (response?.login?.data?.user?.requiresVerification) {
+            onRequiresVerification?.();
+            return;
+          }
           if (response?.login?.success) {
             onSuccess();
           }
@@ -60,11 +59,19 @@ export function PasswordStep({ email, onSuccess }: PasswordStepProps) {
 
       {error && (
         <Alert variant="destructive" className="rounded-xl">
-          {error instanceof Error ? error.message : 'Login failed. Please try again.'}
+          {error instanceof Error ? error.message : 'Invalid email or password. Please try again.'}
         </Alert>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-[24px]">
+        {/* Show email being used */}
+        <div className="rounded-lg border border-[#B0B0B0] overflow-hidden bg-[#F7F7F7]" role="status" aria-label="Login email">
+          <div className="relative pt-[18px] pb-2.5 px-3.5">
+            <div className="text-[12px] font-normal text-[#717171]">Email</div>
+            <div className="text-[16px] text-[#222222] opacity-70" aria-readonly="true">{email}</div>
+          </div>
+        </div>
+
         <div className="rounded-lg border border-[#B0B0B0] overflow-hidden focus-within:ring-[2px] focus-within:ring-[#222222] transition-all relative">
           <div className="relative pt-[18px] pb-2.5 px-3.5 bg-white group">
              <div className="text-[12px] font-normal text-[#717171] absolute top-2 left-3.5 opacity-0 group-focus-within:opacity-100 transition-opacity">Password</div>
@@ -111,9 +118,6 @@ export function PasswordStep({ email, onSuccess }: PasswordStepProps) {
       <div className="space-y-4">
         <button type="button" className="block text-[14px] text-[#222222] font-semibold underline hover:text-black">
           Forgotten your password?
-        </button>
-        <button type="button" className="block text-[14px] text-[#222222] font-semibold underline hover:text-black">
-          More login options
         </button>
       </div>
     </div>

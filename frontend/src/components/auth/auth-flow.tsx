@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { AuthModal } from './auth-modal';
-import { EmailStep } from './steps/email-step';
+import { EmailStep, type EmailCheckResult } from './steps/email-step';
 import { PasswordStep } from './steps/password-step';
 import { RegisterStep } from './steps/register-step';
 import { VerificationStep } from './steps/verification-step';
@@ -21,10 +21,11 @@ interface AuthFlowProps {
  * Auth Flow Component
  * Airbnb-style multi-step authentication
  * 
- * Following rulebook:
- * - Component-first architecture
- * - State management with useState
- * - Step-by-step flow
+ * Unified flow:
+ * 1. Email step → checkEmail API
+ * 2. Not registered → Register step → Verification step
+ * 3. Registered + verified → Password step
+ * 4. Registered + not verified → Verification step
  */
 export function AuthFlow({ 
   isOpen, 
@@ -35,13 +36,15 @@ export function AuthFlow({
   const [step, setStep] = useState<AuthStep>('email');
   const [email, setEmail] = useState('');
 
-  const handleEmailSubmit = (submittedEmail: string, mode: AuthMode) => {
+  const handleEmailSubmit = (submittedEmail: string, _mode: AuthMode, checkResult?: EmailCheckResult) => {
     setEmail(submittedEmail);
     
-    if (mode === 'login') {
-      setStep('password');
-    } else {
+    if (checkResult === 'verify') {
+      setStep('verification');
+    } else if (checkResult === 'signup') {
       setStep('register');
+    } else {
+      setStep('password');
     }
   };
 
@@ -77,6 +80,7 @@ export function AuthFlow({
         <PasswordStep 
           email={email}
           onSuccess={handleClose}
+          onRequiresVerification={() => setStep('verification')}
         />
       )}
       

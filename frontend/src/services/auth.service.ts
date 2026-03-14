@@ -8,6 +8,7 @@ import {
   RefreshTokenDocument,
   GoogleAuthDocument,
   GetMeDocument,
+  CheckEmailDocument,
   type RegisterMutation,
   type LoginMutation,
   type LogoutMutation,
@@ -16,6 +17,7 @@ import {
   type RefreshTokenMutation,
   type GoogleAuthMutation,
   type GetMeQuery,
+  type CheckEmailQuery,
 } from '@/lib/graphql/queries/auth';
 
 /**
@@ -97,5 +99,14 @@ export class AuthService {
    */
   static async getMe(): Promise<GetMeQuery> {
     return executeGraphQL(GetMeDocument);
+  }
+
+  /**
+   * Check if email is registered and verified
+   */
+  static async checkEmail(input: {
+    email: string;
+  }): Promise<CheckEmailQuery> {
+    return executeGraphQL(CheckEmailDocument, input);
   }
 }

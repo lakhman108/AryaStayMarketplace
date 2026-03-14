@@ -120,3 +120,14 @@ query GetMe {
     }
   }
 }
+
+query CheckEmail($email: String!) {
+  checkEmail(email: $email) {
+    success
+    message
+    data {
+      exists
+      emailVerified
+    }
+  }
+}

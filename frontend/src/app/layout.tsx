@@ -3,6 +3,7 @@ import './globals.css';
 import { constructMetadata } from '@/lib/seo';
 import { QueryProvider } from '@/components/providers/query-provider';
 import Script from 'next/script';
+import { Toaster } from 'sonner';
 
 const nunito = Nunito({
   subsets: ['latin'],
@@ -26,6 +27,7 @@ export default function RootLayout({
       </head>
       <body className={`${nunito.variable} font-sans antialiased`}>
         <QueryProvider>{children}</QueryProvider>
+        <Toaster position="top-right" richColors closeButton />
       </body>
     </html>
   );

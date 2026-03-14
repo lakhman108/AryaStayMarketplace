@@ -25,6 +25,15 @@ function VerifyEmailContent() {
     }
   }, [email, router]);
 
+  useEffect(() => {
+    if (isSuccess) {
+      const timer = setTimeout(() => {
+        router.push('/website/login');
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [isSuccess, router]);
+
   const handleVerify = () => {
     if (!email || code.length !== 6) return;
     verifyEmail({ email, code });
@@ -49,9 +58,14 @@ function VerifyEmailContent() {
             </div>
             <CardTitle>Email Verified!</CardTitle>
             <CardDescription>
-              Your email has been successfully verified. Redirecting to dashboard...
+              Your email has been successfully verified. Redirecting to login...
             </CardDescription>
           </CardHeader>
+          <CardContent className="text-center">
+            <Link href="/website/login" className="text-sm text-[#8B4513] hover:underline font-medium">
+              Click here if not redirected
+            </Link>
+          </CardContent>
         </Card>
       </div>
     );

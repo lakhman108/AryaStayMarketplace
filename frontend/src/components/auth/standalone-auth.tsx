@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { EmailStep } from './steps/email-step';
+import { EmailStep, type EmailCheckResult } from './steps/email-step';
 import { PasswordStep } from './steps/password-step';
 import { RegisterStep } from './steps/register-step';
 import { VerificationStep } from './steps/verification-step';
@@ -20,18 +20,25 @@ export function StandaloneAuth({
   const [step, setStep] = useState<AuthStep>('email');
   const [email, setEmail] = useState('');
 
-  const handleEmailSubmit = (submittedEmail: string, mode: AuthMode) => {
+  const [previousStep, setPreviousStep] = useState<AuthStep>('email');
+
+  const handleEmailSubmit = (submittedEmail: string, _mode: AuthMode, checkResult?: EmailCheckResult) => {
     setEmail(submittedEmail);
     
-    if (mode === 'login') {
-      setStep('password');
-    } else {
+    if (checkResult === 'verify') {
+      setPreviousStep('email');
+      setStep('verification');
+    } else if (checkResult === 'signup') {
+      setPreviousStep('email');
       setStep('register');
+    } else {
+      setPreviousStep('email');
+      setStep('password');
     }
   };
 
   const handleBack = () => {
-    if (step === 'verification') {
+    if (step === 'verification' && previousStep === 'register') {
       setStep('register');
     } else {
       setStep('email');
@@ -40,7 +47,6 @@ export function StandaloneAuth({
   };
 
   const onSuccess = () => {
-    // Redirect or handle success
     window.location.href = '/website';
   };
 
@@ -76,13 +82,17 @@ export function StandaloneAuth({
           <PasswordStep 
             email={email}
             onSuccess={onSuccess}
+            onRequiresVerification={() => setStep('verification')}
           />
         )}
         
         {step === 'register' && (
           <RegisterStep 
             email={email}
-            onSuccess={() => setStep('verification')}
+            onSuccess={() => {
+              setPreviousStep('register');
+              setStep('verification');
+            }}
             isHostIntent={isHostIntent}
           />
         )}
