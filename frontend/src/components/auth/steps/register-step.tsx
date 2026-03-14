@@ -5,27 +5,20 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRegister } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Alert } from '@/components/ui/alert';
-import { Lock, User, Phone, ArrowLeft, Loader2, Calendar } from 'lucide-react';
+import { Loader2, Calendar } from 'lucide-react';
 
 const registerSchema = z.object({
   firstName: z.string().min(2, 'First name must be at least 2 characters'),
   lastName: z.string().min(2, 'Last name must be at least 2 characters'),
   birthDate: z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/, 'Please enter a valid date (dd/mm/yyyy)'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
-  confirmPassword: z.string(),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ['confirmPassword'],
 });
 
 type RegisterFormData = z.infer<typeof registerSchema>;
 
 interface RegisterStepProps {
   email: string;
-  onBack: () => void;
   onSuccess: () => void;
   isHostIntent?: boolean;
 }
@@ -41,7 +34,7 @@ interface RegisterStepProps {
  */
 import { useState } from 'react';
 
-export function RegisterStep({ email, onBack, onSuccess, isHostIntent }: RegisterStepProps) {
+export function RegisterStep({ email, onSuccess, isHostIntent }: RegisterStepProps) {
   const { mutate: register, isPending, error } = useRegister();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -54,12 +47,10 @@ export function RegisterStep({ email, onBack, onSuccess, isHostIntent }: Registe
   });
 
   const onSubmit = (data: RegisterFormData) => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { confirmPassword, ...registerData } = data;
     register(
       {
         email,
-        ...registerData,
+        ...data,
         registerAsHost: isHostIntent,
       },
       {
@@ -118,6 +109,11 @@ export function RegisterStep({ email, onBack, onSuccess, isHostIntent }: Registe
                />
             </div>
           </div>
+          {(errors.firstName || errors.lastName) && (
+            <p className="text-xs text-brand-secondary font-medium ml-1">
+              {errors.firstName?.message || errors.lastName?.message}
+            </p>
+          )}
           <p className="text-[12px] text-[#717171] leading-tight mt-1">
             Make sure this matches the name on your government ID. If you go by another name, you can <span className="underline font-semibold cursor-pointer text-[#222222]">add a preferred first name</span>.
           </p>
@@ -192,6 +188,11 @@ export function RegisterStep({ email, onBack, onSuccess, isHostIntent }: Registe
                </button>
             </div>
           </div>
+          {errors.password && (
+            <p className="text-xs text-brand-secondary font-medium ml-1">
+              {errors.password.message}
+            </p>
+          )}
         </div>
 
         <div className="pt-4 border-t border-neutral-200">

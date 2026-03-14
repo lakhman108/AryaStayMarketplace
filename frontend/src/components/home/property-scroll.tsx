@@ -78,8 +78,8 @@ export function PropertyScroll({ title, properties, isLoading }: PropertyScrollP
       >
         {isLoading ? (
           // Render Skeletons matching the card count
-          Array.from({ length: 8 }).map((_, i) => (
-            <PropertySkeleton key={`skeleton-${i}`} />
+          ['skel-1', 'skel-2', 'skel-3', 'skel-4', 'skel-5', 'skel-6', 'skel-7', 'skel-8'].map((skelId) => (
+            <PropertySkeleton key={skelId} />
           ))
         ) : (
           <>
@@ -96,7 +96,7 @@ export function PropertyScroll({ title, properties, isLoading }: PropertyScrollP
               min-[1440px]:w-[calc(16.666%-10px)] 
               min-[1640px]:w-[calc(14.285%-10.3px)]">
               <div className="w-full aspect-[250/238] border border-neutral-200 rounded-[12px] flex flex-col items-center justify-center gap-8 cursor-pointer transition-all active:scale-95 group/seeall hover:bg-neutral-50/70">
-                <div className="relative w-20 h-20">showLeftArrow
+                <div className="relative w-20 h-20">
                   {/* Stacked Images Effect */}
                   <div className="absolute top-0 right-0 w-12 h-12 rounded-lg overflow-hidden border-2 border-white shadow-md z-1 translate-x-2 -translate-y-2 rotate-6 bg-neutral-200" />
                   <div className="absolute top-0 left-0 w-12 h-12 rounded-lg overflow-hidden border-2 border-white shadow-md z-2 -translate-x-3 translate-y-1 -rotate-12 bg-neutral-300" />

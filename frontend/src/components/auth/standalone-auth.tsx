@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { EmailStep } from './steps/email-step';
 import { PasswordStep } from './steps/password-step';
 import { RegisterStep } from './steps/register-step';
+import { VerificationStep } from './steps/verification-step';
 import { AuthStep, AuthMode } from './auth-flow';
 import { ArrowLeft } from 'lucide-react';
 
@@ -30,8 +31,12 @@ export function StandaloneAuth({
   };
 
   const handleBack = () => {
-    setStep('email');
-    setEmail('');
+    if (step === 'verification') {
+      setStep('register');
+    } else {
+      setStep('email');
+      setEmail('');
+    }
   };
 
   const onSuccess = () => {
@@ -54,7 +59,8 @@ export function StandaloneAuth({
         )}
         <h1 className="w-full text-center text-[16px] font-extrabold text-[#222222]">
           {step === 'email' ? 'Log in or sign up' : 
-           step === 'password' ? 'Log in' : 'Finish signing up'}
+           step === 'password' ? 'Log in' : 
+           step === 'verification' ? 'Confirm account' : 'Finish signing up'}
         </h1>
       </div>
 
@@ -69,7 +75,6 @@ export function StandaloneAuth({
         {step === 'password' && (
           <PasswordStep 
             email={email}
-            onBack={handleBack}
             onSuccess={onSuccess}
           />
         )}
@@ -77,9 +82,15 @@ export function StandaloneAuth({
         {step === 'register' && (
           <RegisterStep 
             email={email}
-            onBack={handleBack}
-            onSuccess={onSuccess}
+            onSuccess={() => setStep('verification')}
             isHostIntent={isHostIntent}
+          />
+        )}
+
+        {step === 'verification' && (
+          <VerificationStep 
+            email={email}
+            onSuccess={onSuccess}
           />
         )}
       </div>

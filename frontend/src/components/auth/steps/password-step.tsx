@@ -5,9 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useLogin } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Alert } from '@/components/ui/alert';
-import { Lock, ArrowLeft, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 const passwordSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
@@ -17,7 +16,6 @@ type PasswordFormData = z.infer<typeof passwordSchema>;
 
 interface PasswordStepProps {
   email: string;
-  onBack: () => void;
   onSuccess: () => void;
 }
 
@@ -32,7 +30,7 @@ interface PasswordStepProps {
  */
 import { useState } from 'react';
 
-export function PasswordStep({ email, onBack, onSuccess }: PasswordStepProps) {
+export function PasswordStep({ email, onSuccess }: PasswordStepProps) {
   const { mutate: login, isPending, error } = useLogin();
   const [showPassword, setShowPassword] = useState(false);
 

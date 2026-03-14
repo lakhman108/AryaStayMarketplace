@@ -5,9 +5,10 @@ import { AuthModal } from './auth-modal';
 import { EmailStep } from './steps/email-step';
 import { PasswordStep } from './steps/password-step';
 import { RegisterStep } from './steps/register-step';
+import { VerificationStep } from './steps/verification-step';
 
 export type AuthMode = 'login' | 'signup';
-export type AuthStep = 'email' | 'password' | 'register';
+export type AuthStep = 'email' | 'password' | 'register' | 'verification';
 
 interface AuthFlowProps {
   isOpen: boolean;
@@ -44,11 +45,6 @@ export function AuthFlow({
     }
   };
 
-  const handleBack = () => {
-    setStep('email');
-    setEmail('');
-  };
-
   const handleClose = () => {
     setStep('email');
     setEmail('');
@@ -61,6 +57,9 @@ export function AuthFlow({
     }
     if (step === 'password') {
       return 'Log in';
+    }
+    if (step === 'verification') {
+      return 'Confirm account';
     }
     return 'Finish signing up';
   };
@@ -77,7 +76,6 @@ export function AuthFlow({
       {step === 'password' && (
         <PasswordStep 
           email={email}
-          onBack={handleBack}
           onSuccess={handleClose}
         />
       )}
@@ -85,9 +83,15 @@ export function AuthFlow({
       {step === 'register' && (
         <RegisterStep 
           email={email}
-          onBack={handleBack}
-          onSuccess={handleClose}
+          onSuccess={() => setStep('verification')}
           isHostIntent={isHostIntent}
+        />
+      )}
+
+      {step === 'verification' && (
+        <VerificationStep
+          email={email}
+          onSuccess={handleClose}
         />
       )}
     </AuthModal>

@@ -4,12 +4,10 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Search, Globe, Menu } from 'lucide-react';
-import type { AuthMode } from '@/components/auth/auth-flow';
 import { SearchMenu } from './search-menu';
 import { gsap } from 'gsap';
 
 interface NavbarProps {
-  onAuthOpen: (mode: AuthMode, hostIntent?: boolean) => void;
   isExpanded: boolean;
   onExpand: () => void;
   isLoading?: boolean;
@@ -18,7 +16,7 @@ interface NavbarProps {
 
 type SearchSection = 'where' | 'when' | 'who' | null;
 
-export function Navbar({ onAuthOpen, isExpanded, onExpand, isLoading, minimal }: NavbarProps) {
+export function Navbar({ isExpanded, onExpand, isLoading, minimal }: NavbarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSearchSection, setActiveSearchSection] = useState<SearchSection>(null);
   const [hoveredSection, setHoveredSection] = useState<SearchSection>(null);
@@ -73,7 +71,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand, isLoading, minimal }:
         ease: 'power2.in'
       });
     }
-  }, [activeSearchSection]);
+  }, [activeSearchSection, minimal]);
 
   useEffect(() => {
     if (minimal) return;
@@ -142,7 +140,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand, isLoading, minimal }:
         ease: 'power2.in'
       });
     }
-  }, [isExpanded]);
+  }, [isExpanded, minimal]);
 
   return (
     <header

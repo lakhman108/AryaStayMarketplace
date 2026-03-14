@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Navbar } from '@/components/home/navbar';
 import { StandaloneAuth } from '@/components/auth/standalone-auth';
@@ -21,7 +21,6 @@ export default function LoginPage() {
   return (
     <div className="bg-white min-h-screen">
       <Navbar 
-        onAuthOpen={() => {}} 
         isExpanded={false}
         onExpand={() => {}}
         minimal={true}

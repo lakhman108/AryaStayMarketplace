@@ -1,16 +1,11 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Navbar } from '@/components/home/navbar';
-import { AuthFlow } from '@/components/auth/auth-flow';
-import type { AuthMode } from '@/components/auth/auth-flow';
 import { PropertyScroll } from '@/components/home/property-scroll';
 import { Property } from '@/components/home/property-card';
 
 export default function WebsitePage() {
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<AuthMode>('login');
-  const [isHostIntent, setIsHostIntent] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -37,12 +32,6 @@ export default function WebsitePage() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const openAuth = (mode: AuthMode, hostIntent = false) => {
-    setAuthMode(mode);
-    setIsHostIntent(hostIntent);
-    setIsAuthOpen(true);
-  };
 
   // Sample property data sets with placeholder images
   const northGoaProperties: Property[] = [
@@ -84,7 +73,6 @@ export default function WebsitePage() {
   return (
     <div className="min-h-screen bg-white">
       <Navbar
-        onAuthOpen={openAuth}
         isExpanded={isExpanded}
         onExpand={() => setIsExpanded(true)}
         isLoading={isLoading}
@@ -114,13 +102,6 @@ export default function WebsitePage() {
         </div>
 
       </main>
-
-      <AuthFlow
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
-        initialMode={authMode}
-        isHostIntent={isHostIntent}
-      />
     </div>
   );
 }
