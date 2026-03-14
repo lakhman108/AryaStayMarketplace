@@ -12,22 +12,17 @@ export default function WebsitePage() {
   const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [isHostIntent, setIsHostIntent] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
-  const lastScrollY = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       
-      // Expand at the very top, otherwise collapse on scroll down, expand on any scroll up
+      // Only update state when it actually needs to change
       if (currentScrollY <= 20) {
-        setIsExpanded(true);
-      } else if (currentScrollY > lastScrollY.current + 2) {
-        setIsExpanded(false);
-      } else if (currentScrollY < lastScrollY.current - 2) {
-        setIsExpanded(true);
+        setIsExpanded(prev => prev === true ? prev : true);
+      } else {
+        setIsExpanded(prev => prev === false ? prev : false);
       }
-
-      lastScrollY.current = currentScrollY;
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
