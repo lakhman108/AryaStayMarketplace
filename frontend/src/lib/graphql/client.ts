@@ -13,9 +13,12 @@ import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
  */
 
 const getGraphQLUrl = () => {
+    // Always use full URL for GraphQLClient
     if (typeof window !== 'undefined') {
-        return env.NEXT_PUBLIC_GRAPHQL_URL || 'http://localhost:4000/graphql';
+        // In browser, use current origin with API path
+        return `${window.location.origin}/api/graphql`;
     }
+    // On server, use localhost
     return 'http://localhost:4000/graphql';
 };
 

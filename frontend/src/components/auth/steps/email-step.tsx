@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { Mail, ChevronDown, Facebook, Apple } from 'lucide-react';
+import { Mail, ChevronDown, Facebook, Apple, Loader2, Smartphone } from 'lucide-react';
 import type { AuthMode } from '../auth-flow';
 import Image from 'next/image';
 import countryList from 'country-codes-list';
+import { useGoogleAuth } from '@/hooks/use-auth';
+import { Alert } from '@/components/ui/alert';
 
 const countriesData = countryList.customList('countryNameEn', '{countryNameEn} ({countryCallingCode})');
 const countryCodes = countryList.customList('countryNameEn', '+{countryCallingCode}');
@@ -36,6 +38,9 @@ export function EmailStep({ onSubmit, isHostIntent }: EmailStepProps) {
   const [mode] = useState<AuthMode>(isHostIntent ? 'signup' : 'login');
   const [inputMode, setInputMode] = useState<'phone' | 'email'>('phone');
   const [selectedCountry, setSelectedCountry] = useState(countries.find(c => c.name === 'India') || countries[0]);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  const { mutate: googleAuth, error: googleError } = useGoogleAuth();
 
   const {
     register,
@@ -49,11 +54,45 @@ export function EmailStep({ onSubmit, isHostIntent }: EmailStepProps) {
     onSubmit(data.email, mode);
   };
 
+  const handleGoogleLogin = () => {
+    setIsGoogleLoading(true);
+    
+    // Initialize Google Sign-In
+    if (typeof window !== 'undefined' && (window as Window & { google?: { accounts: { id: { initialize: (config: { client_id?: string; callback: (response: { credential: string }) => void }) => void; prompt: () => void } } } }).google) {
+      const google = (window as unknown as Window & { google: { accounts: { id: { initialize: (config: { client_id?: string; callback: (response: { credential: string }) => void }) => void; prompt: () => void } } } }).google;
+      
+      google.accounts.id.initialize({
+        client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+        callback: (response: { credential: string }) => {
+          googleAuth(
+            { token: response.credential, registerAsHost: isHostIntent },
+            {
+              onSettled: () => {
+                setIsGoogleLoading(false);
+              },
+            }
+          );
+        },
+      });
+
+      google.accounts.id.prompt();
+    } else {
+      setIsGoogleLoading(false);
+      // Google Sign-In not loaded
+    }
+  };
+
   return (
     <div className="space-y-[24px]">
       <div className="text-[22px] font-semibold text-[#222222] leading-[26px]">
         Welcome to Arya Stay
       </div>
+
+      {googleError && (
+        <Alert variant="destructive" className="rounded-xl">
+          {googleError instanceof Error ? googleError.message : 'Google sign-in failed. Please try again.'}
+        </Alert>
+      )}
 
       <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
         {/* Airbnb-style Grouped Inputs */}
@@ -131,11 +170,22 @@ export function EmailStep({ onSubmit, isHostIntent }: EmailStepProps) {
 
       <div className="space-y-[16px]">
         {/* Google */}
-        <button type="button" className="w-full h-[48px] border border-[#222222] rounded-lg flex items-center justify-center relative hover:bg-neutral-50 transition">
-           <div className="absolute left-6 w-5 h-5">
-             <Image src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" alt="Google" width={20} height={20} />
-           </div>
-          <span className="text-[14px] font-semibold text-[#222222]">Continue with Google</span>
+        <button 
+          type="button" 
+          onClick={handleGoogleLogin}
+          disabled={isGoogleLoading}
+          className="w-full h-[48px] border border-[#222222] rounded-lg flex items-center justify-center relative hover:bg-neutral-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {isGoogleLoading ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <>
+              <div className="absolute left-6 w-5 h-5">
+                <Image src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" alt="Google" width={20} height={20} />
+              </div>
+              <span className="text-[14px] font-semibold text-[#222222]">Continue with Google</span>
+            </>
+          )}
         </button>
 
         {/* Apple */}
@@ -151,7 +201,7 @@ export function EmailStep({ onSubmit, isHostIntent }: EmailStepProps) {
           className="w-full h-[48px] border border-[#222222] rounded-lg flex items-center justify-center relative hover:bg-neutral-50 transition"
         >
           <div className="absolute left-6">
-            {inputMode === 'phone' ? <Mail size={20} /> : <div className="border border-black rounded-sm p-[1px]"><Image src="/smartphone-icon.svg" alt="Phone" width={14} height={14} /></div>}
+            {inputMode === 'phone' ? <Mail size={20} /> : <Smartphone size={20} />}
           </div>
           <span className="text-[14px] font-semibold text-[#222222]">
             Continue with {inputMode === 'phone' ? 'email' : 'phone'}

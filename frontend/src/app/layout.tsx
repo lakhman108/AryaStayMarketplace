@@ -2,6 +2,7 @@ import { Nunito } from 'next/font/google';
 import './globals.css';
 import { constructMetadata } from '@/lib/seo';
 import { QueryProvider } from '@/components/providers/query-provider';
+import Script from 'next/script';
 
 const nunito = Nunito({
   subsets: ['latin'],
@@ -17,6 +18,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <Script
+          src="https://accounts.google.com/gsi/client"
+          strategy="beforeInteractive"
+        />
+      </head>
       <body className={`${nunito.variable} font-sans antialiased`}>
         <QueryProvider>{children}</QueryProvider>
       </body>
