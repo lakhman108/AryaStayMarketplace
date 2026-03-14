@@ -30,8 +30,11 @@ interface PasswordStepProps {
  * - Business logic in hooks
  * - Form validation with React Hook Form + Zod
  */
+import { useState } from 'react';
+
 export function PasswordStep({ email, onBack, onSuccess }: PasswordStepProps) {
   const { mutate: login, isPending, error } = useLogin();
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -46,69 +49,54 @@ export function PasswordStep({ email, onBack, onSuccess }: PasswordStepProps) {
       { email, password: data.password },
       {
         onSuccess: (response) => {
-          // Only close modal if login was successful
           if (response?.login?.success) {
             onSuccess();
           }
-          // If verification required, the hook will handle redirect
         },
       }
     );
   };
 
   return (
-    <div className="space-y-6">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={onBack}
-        className="gap-2 -ml-2"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back
-      </Button>
-
-      <div>
-        <h2 className="text-2xl font-semibold mb-2">Enter your password</h2>
-        <p className="text-sm text-muted-foreground">{email}</p>
-      </div>
+    <div className="space-y-[24px]">
 
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="rounded-xl">
           {error instanceof Error ? error.message : 'Login failed. Please try again.'}
         </Alert>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className="space-y-2">
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="password"
-              placeholder="Password"
-              className="pl-10 h-12"
-              {...register('password')}
-              disabled={isPending}
-              autoFocus
-            />
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-[24px]">
+        <div className="rounded-lg border border-[#B0B0B0] overflow-hidden focus-within:ring-[2px] focus-within:ring-[#222222] transition-all relative">
+          <div className="relative pt-[18px] pb-2.5 px-3.5 bg-white group">
+             <div className="text-[12px] font-normal text-[#717171] absolute top-2 left-3.5 opacity-0 group-focus-within:opacity-100 transition-opacity">Password</div>
+             <input
+                {...register('password')}
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Password"
+                className="w-full text-[16px] text-[#222222] bg-transparent border-none outline-none placeholder:text-[#717171] focus:placeholder-transparent pr-12"
+                autoFocus
+                disabled={isPending}
+             />
+             <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[14px] font-semibold underline text-[#222222] hover:text-black transition"
+             >
+                {showPassword ? 'Hide' : 'Show'}
+             </button>
           </div>
-          {errors.password && (
-            <p className="text-sm text-destructive">{errors.password.message}</p>
-          )}
         </div>
 
-        <Button
-          type="button"
-          variant="link"
-          className="px-0 font-normal h-auto text-sm"
-        >
-          Forgot password?
-        </Button>
+        {errors.password && (
+          <p className="text-xs text-brand-secondary font-medium ml-1">
+            {errors.password.message}
+          </p>
+        )}
 
         <Button
           type="submit"
-          className="w-full h-12 text-base font-semibold"
+          className="w-full h-[48px] text-[16px] font-semibold bg-brand-secondary hover:bg-brand-secondary/90 transition shadow-none rounded-lg text-white"
           disabled={isPending}
         >
           {isPending ? (
@@ -121,6 +109,15 @@ export function PasswordStep({ email, onBack, onSuccess }: PasswordStepProps) {
           )}
         </Button>
       </form>
+
+      <div className="space-y-4">
+        <button type="button" className="block text-[14px] text-[#222222] font-semibold underline hover:text-black">
+          Forgotten your password?
+        </button>
+        <button type="button" className="block text-[14px] text-[#222222] font-semibold underline hover:text-black">
+          More login options
+        </button>
+      </div>
     </div>
   );
 }
