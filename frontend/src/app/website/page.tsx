@@ -87,6 +87,7 @@ export default function WebsitePage() {
         onAuthOpen={openAuth}
         isExpanded={isExpanded}
         onExpand={() => setIsExpanded(true)}
+        isLoading={isLoading}
       />
 
       <main className={`transition-all duration-500 ease-in-out ${isExpanded ? 'pt-[250px]' : 'pt-[105px]'} max-w-[1760px] mx-auto px-6 md:px-10 lg:px-16 xl:px-[130px] flex flex-col gap-10`}>

@@ -12,11 +12,12 @@ interface NavbarProps {
   onAuthOpen: (mode: AuthMode, hostIntent?: boolean) => void;
   isExpanded: boolean;
   onExpand: () => void;
+  isLoading?: boolean;
 }
 
 type SearchSection = 'where' | 'when' | 'who' | null;
 
-export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
+export function Navbar({ onAuthOpen, isExpanded, onExpand, isLoading }: NavbarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSearchSection, setActiveSearchSection] = useState<SearchSection>(null);
   const [hoveredSection, setHoveredSection] = useState<SearchSection>(null);
@@ -32,6 +33,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
   const whereInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    // Set initial centering immediately to prevent jump
     gsap.set([searchCompactRef.current, searchExpandedRef.current, navCenterRef.current], {
       xPercent: -50,
       left: '50%',
@@ -81,6 +83,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
         autoAlpha: 1,
         y: 0,
         scale: 1,
+        xPercent: -50, // Keep centered
         duration: 0.4,
         visibility: 'visible',
         ease: 'power2.out',
@@ -92,6 +95,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
       gsap.to(navCenterRef.current, {
         autoAlpha: 1,
         y: 0,
+        xPercent: -50, // Keep centered
         duration: 0.3,
         visibility: 'visible',
         delay: 0.15,
@@ -103,6 +107,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
         autoAlpha: 0,
         y: -30,
         scale: 0.7,
+        xPercent: -50, // Keep centered
         duration: 0.25,
         visibility: 'hidden',
         ease: 'power2.in',
@@ -111,6 +116,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
       gsap.to(searchCompactRef.current, {
         autoAlpha: 1,
         y: 0,
+        xPercent: -50, // Keep centered
         scale: 1,
         duration: 0.35,
         visibility: 'visible',
@@ -123,6 +129,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
       gsap.to(navCenterRef.current, {
         autoAlpha: 0,
         y: -40,
+        xPercent: -50, // Keep centered
         duration: 0.2,
         visibility: 'hidden',
         ease: 'power2.in'
@@ -194,36 +201,54 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
         {/* Center Container for Expanded Tabs - Airbnb: ~32px gap between tabs, consistent icon size */}
         <div
           ref={navCenterRef}
-          className="hidden md:flex items-center gap-8 top-0 mt-4 pointer-events-auto"
+          className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2 top-0 mt-4 pointer-events-auto"
         >
           {/* Homes Tab */}
           <div className="flex flex-col items-center group cursor-pointer relative">
             <div className="flex flex-row items-center gap-2 pb-3">
               <div className="w-8 h-8 flex-shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 32 32" className="w-full h-full">
-                  <path d="M16 1L1 16h4v15h22V16h4L16 1z" fill="#D17036" />
-                  <path d="M14 31h4v-8h-4z" fill="#513621" />
-                </svg>
+                {isLoading ? (
+                  <div className="w-6 h-6 rounded bg-neutral-200 animate-pulse" />
+                ) : (
+                  <svg viewBox="0 0 32 32" className="w-full h-full">
+                    <path d="M16 1L1 16h4v15h22V16h4L16 1z" fill="#D17036" />
+                    <path d="M14 31h4v-8h-4z" fill="#513621" />
+                  </svg>
+                )}
               </div>
-              <span className="text-[16px] font-semibold text-[#222222]">Homes</span>
+              {isLoading ? (
+                <div className="w-12 h-4 bg-neutral-200 rounded animate-pulse" />
+              ) : (
+                <span className="text-[16px] font-semibold text-[#222222]">Homes</span>
+              )}
             </div>
-            <div className="absolute bottom-0 w-full h-[2px] bg-[#222222] rounded-full" />
+            {!isLoading && <div className="absolute bottom-0 w-full h-[2px] bg-[#222222] rounded-full" />}
           </div>
 
           {/* Experiences Tab */}
           <div className="flex flex-col items-center group cursor-pointer opacity-60 hover:opacity-100 transition relative">
             <div className="flex flex-row items-center gap-2 pb-3">
               <div className="relative w-8 h-8 flex-shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 32 32" className="w-full h-full">
-                  <path d="M16 0C11.58 0 8 3.58 8 8c0 3.32 2.03 6.16 4.9 7.3L11 26c-.3 1.8 1.1 3.4 2.9 3.4h4.2c1.8 0 3.2-1.6 2.9-3.4l-1.9-10.7c2.87-1.14 4.9-3.98 4.9-7.3 0-4.42-3.58-8-8-8z" fill="#FF5A5F" />
-                  <path d="M11 26l-.3 1.8c-.1.6.4 1.2 1 1.2h8.6c.6 0 1.1-.6 1-1.2l-.3-1.8H11z" fill="#484848" opacity="0.8" />
-                  <circle cx="16" cy="8" r="4" fill="white" opacity="0.3" />
-                </svg>
-                <div className="absolute -top-2.5 -right-5 bg-[#3C3C3C] text-white text-[9px] font-bold px-1.5 py-0.5 rounded leading-tight">
-                  NEW
-                </div>
+                {isLoading ? (
+                  <div className="w-6 h-6 rounded bg-neutral-200 animate-pulse" />
+                ) : (
+                  <>
+                    <svg viewBox="0 0 32 32" className="w-full h-full">
+                      <path d="M16 0C11.58 0 8 3.58 8 8c0 3.32 2.03 6.16 4.9 7.3L11 26c-.3 1.8 1.1 3.4 2.9 3.4h4.2c1.8 0 3.2-1.6 2.9-3.4l-1.9-10.7c2.87-1.14 4.9-3.98 4.9-7.3 0-4.42-3.58-8-8-8z" fill="#FF5A5F" />
+                      <path d="M11 26l-.3 1.8c-.1.6.4 1.2 1 1.2h8.6c.6 0 1.1-.6 1-1.2l-.3-1.8H11z" fill="#484848" opacity="0.8" />
+                      <circle cx="16" cy="8" r="4" fill="white" opacity="0.3" />
+                    </svg>
+                    <div className="absolute -top-2.5 -right-5 bg-[#3C3C3C] text-white text-[9px] font-bold px-1.5 py-0.5 rounded leading-tight">
+                      NEW
+                    </div>
+                  </>
+                )}
               </div>
-              <span className="text-[16px] font-medium text-neutral-800">Experiences</span>
+              {isLoading ? (
+                <div className="w-20 h-4 bg-neutral-100/50 rounded animate-pulse" />
+              ) : (
+                <span className="text-[16px] font-medium text-neutral-800">Experiences</span>
+              )}
             </div>
           </div>
 
@@ -231,17 +256,27 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
           <div className="flex flex-col items-center group cursor-pointer opacity-60 hover:opacity-100 transition relative">
             <div className="flex flex-row items-center gap-2 pb-3">
               <div className="relative w-8 h-8 flex-shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 64 64" className="w-8 h-8">
-                  <path d="M32 8c-13.25 0-24 10.75-24 24h48c0-13.25-10.75-24-24-24z" fill="#4A4A4A" />
-                  <path d="M32 4s-2 0-2 2v2h4V6s0-2-2-2z" fill="#9B9B9B" />
-                  <rect x="6" y="32" width="52" height="4" rx="2" fill="#222222" />
-                  <circle cx="32" cy="12" r="1.5" fill="white" opacity="0.4" />
-                </svg>
-                <div className="absolute -top-2.5 -right-5 bg-[#3C3C3C] text-white text-[9px] font-bold px-1.5 py-0.5 rounded leading-tight">
-                  NEW
-                </div>
+                {isLoading ? (
+                  <div className="w-6 h-6 rounded bg-neutral-200 animate-pulse" />
+                ) : (
+                  <>
+                    <svg viewBox="0 0 64 64" className="w-8 h-8">
+                      <path d="M32 8c-13.25 0-24 10.75-24 24h48c0-13.25-10.75-24-24-24z" fill="#4A4A4A" />
+                      <path d="M32 4s-2 0-2 2v2h4V6s0-2-2-2z" fill="#9B9B9B" />
+                      <rect x="6" y="32" width="52" height="4" rx="2" fill="#222222" />
+                      <circle cx="32" cy="12" r="1.5" fill="white" opacity="0.4" />
+                    </svg>
+                    <div className="absolute -top-2.5 -right-5 bg-[#3C3C3C] text-white text-[9px] font-bold px-1.5 py-0.5 rounded leading-tight">
+                      NEW
+                    </div>
+                  </>
+                )}
               </div>
-              <span className="text-[16px] font-medium text-neutral-800">Services</span>
+              {isLoading ? (
+                <div className="w-16 h-4 bg-neutral-100/50 rounded animate-pulse" />
+              ) : (
+                <span className="text-[16px] font-medium text-neutral-800">Services</span>
+              )}
             </div>
           </div>
         </div>
@@ -254,7 +289,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
             onExpand();
             setActiveSearchSection('where');
           }}
-          className={`top-4 flex items-center bg-white border border-[#DDDDDD] rounded-full py-2 pl-5 pr-2 shadow-[0_1px_2px_rgba(0,0,0,0.08)] hover:shadow-md transition cursor-pointer min-w-[320px] sm:min-w-[360px] gap-3 ${isExpanded ? 'pointer-events-none opacity-0 invisible' : 'pointer-events-auto opacity-100 visible'
+          className={`absolute left-1/2 -translate-x-1/2 top-4 flex items-center bg-white border border-[#DDDDDD] rounded-full py-2 pl-5 pr-2 shadow-[0_1px_2px_rgba(0,0,0,0.08)] hover:shadow-md transition cursor-pointer min-w-[320px] sm:min-w-[360px] gap-3 ${isExpanded ? 'pointer-events-none opacity-0 invisible' : 'pointer-events-auto opacity-100 visible'
             }`}
         >
           <div className="flex items-center gap-2 pl-2">
@@ -278,7 +313,7 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
         {/* Expanded Search Bar Container */}
         <div
           ref={searchExpandedRef}
-          className={`top-[96px] w-full max-w-[900px] px-6 pointer-events-auto transition-all duration-300 ${!isExpanded ? 'pointer-events-none opacity-0 invisible' : 'pointer-events-auto opacity-100 visible'
+          className={`absolute left-1/2 -translate-x-1/2 top-[96px] w-full max-w-[900px] px-6 pointer-events-auto transition-all duration-300 ${!isExpanded ? 'pointer-events-none opacity-0 invisible' : 'pointer-events-auto opacity-100 visible'
             }`}
         >
           <div
@@ -301,12 +336,16 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
                 }`}
             >
               <span className="text-[12px] font-bold text-neutral-900 tracking-wide">Where</span>
-              <input
-                ref={whereInputRef}
-                type="text"
-                placeholder="Search destinations"
-                className="bg-transparent border-none outline-none text-[14px] text-neutral-800 placeholder-neutral-500 mt-0.5 w-full font-medium"
-              />
+              {isLoading ? (
+                <div className="w-32 h-4 bg-neutral-200 rounded animate-pulse mt-1" />
+              ) : (
+                <input
+                  ref={whereInputRef}
+                  type="text"
+                  placeholder="Search destinations"
+                  className="bg-transparent border-none outline-none text-[14px] text-neutral-800 placeholder-neutral-500 mt-0.5 w-full font-medium"
+                />
+              )}
             </div>
 
             <div className={`w-[1px] h-8 bg-neutral-200 shrink-0 transition-opacity duration-200 ${(activeSearchSection === 'where' || activeSearchSection === 'when' || hoveredSection === 'where' || hoveredSection === 'when') ? 'opacity-0' : 'opacity-100'}`}></div>
@@ -321,7 +360,11 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
                 }`}
             >
               <span className="text-[12px] font-bold text-neutral-900 tracking-wide">When</span>
-              <span className="text-[14px] text-neutral-500 mt-0.5 truncate font-medium">Add dates</span>
+              {isLoading ? (
+                <div className="w-20 h-4 bg-neutral-200 rounded animate-pulse mt-1" />
+              ) : (
+                <span className="text-[14px] text-neutral-500 mt-0.5 truncate font-medium">Add dates</span>
+              )}
             </div>
 
             <div className={`w-[1px] h-8 bg-neutral-200 shrink-0 transition-opacity duration-200 ${(activeSearchSection === 'when' || activeSearchSection === 'who' || hoveredSection === 'when' || hoveredSection === 'who') ? 'opacity-0' : 'opacity-100'}`}></div>
@@ -337,7 +380,11 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
             >
               <div className="flex flex-col">
                 <span className="text-[12px] font-bold text-neutral-900 tracking-wide">Who</span>
-                <span className="text-[14px] text-neutral-500 mt-0.5 font-medium whitespace-nowrap">Add guests</span>
+                {isLoading ? (
+                  <div className="w-24 h-4 bg-neutral-200 rounded animate-pulse mt-1" />
+                ) : (
+                  <span className="text-[14px] text-neutral-500 mt-0.5 font-medium whitespace-nowrap">Add guests</span>
+                )}
               </div>
 
               <button
@@ -347,18 +394,22 @@ export function Navbar({ onAuthOpen, isExpanded, onExpand }: NavbarProps) {
                 className={`flex items-center justify-center gap-2 rounded-full active:scale-95 z-30 shrink-0 ${activeSearchSection
                   ? 'py-3.5 px-6 ml-4 bg-brand-secondary text-white shadow-[0_4px_12px_rgba(0,0,0,0.25)]'
                   : 'w-12 h-12 ml-4 bg-brand-secondary text-white hover:bg-opacity-95'
-                  }`}
+                  } ${isLoading ? 'bg-neutral-200 animate-pulse' : ''}`}
               >
-                <Search size={18} strokeWidth={4} />
-                <span
-                  style={{
-                    transition: 'all 0.3s ease-out',
-                    transitionDelay: activeSearchSection ? '0.1s' : '0s'
-                  }}
-                  className={`font-bold text-[16px] tracking-tight ${activeSearchSection ? 'opacity-100 max-w-[100px] inline-block' : 'opacity-0 max-w-0 hidden'}`}
-                >
-                  Search
-                </span>
+                {!isLoading && (
+                  <>
+                    <Search size={18} strokeWidth={4} />
+                    <span
+                      style={{
+                        transition: 'all 0.3s ease-out',
+                        transitionDelay: activeSearchSection ? '0.1s' : '0s'
+                      }}
+                      className={`font-bold text-[16px] tracking-tight ${activeSearchSection ? 'opacity-100 max-w-[100px] inline-block' : 'opacity-0 max-w-0 hidden'}`}
+                    >
+                      Search
+                    </span>
+                  </>
+                )}
               </button>
             </div>
           </div>
