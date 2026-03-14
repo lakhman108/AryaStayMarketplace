@@ -97,3 +97,27 @@ export function PropertyCard({ property }: PropertyCardProps) {
     </div>
   );
 }
+
+export function PropertySkeleton() {
+  return (
+    <div className="flex flex-col gap-2 shrink-0 snap-start
+      w-[calc(50%-6px)] 
+      min-[744px]:w-[calc(33.333%-8px)] 
+      min-[950px]:w-[calc(25%-9px)] 
+      min-[1128px]:w-[calc(20%-9.6px)] 
+      min-[1440px]:w-[calc(16.666%-10px)] 
+      min-[1640px]:w-[calc(14.285%-10.3px)] animate-pulse">
+      {/* Image Skeleton */}
+      <div className="aspect-[250/238] relative overflow-hidden rounded-[12px] bg-neutral-200" />
+      
+      {/* Text Skeletons */}
+      <div className="flex flex-col gap-2 mt-1">
+        <div className="h-4 bg-neutral-200 rounded w-3/4" />
+        <div className="flex gap-2">
+          <div className="h-3 bg-neutral-100 rounded w-1/2" />
+          <div className="h-3 bg-neutral-100 rounded w-1/4" />
+        </div>
+      </div>
+    </div>
+  );
+}

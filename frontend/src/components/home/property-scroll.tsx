@@ -1,13 +1,14 @@
 import { useRef, useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ChevronRight as ChevronRightIcon } from 'lucide-react';
-import { Property, PropertyCard } from './property-card';
+import { Property, PropertyCard, PropertySkeleton } from './property-card';
 
 interface PropertyScrollProps {
   title: string;
   properties: Property[];
+  isLoading?: boolean;
 }
 
-export function PropertyScroll({ title, properties }: PropertyScrollProps) {
+export function PropertyScroll({ title, properties, isLoading }: PropertyScrollProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
@@ -24,7 +25,7 @@ export function PropertyScroll({ title, properties }: PropertyScrollProps) {
     checkScroll();
     window.addEventListener('resize', checkScroll);
     return () => window.removeEventListener('resize', checkScroll);
-  }, [properties]);
+  }, [properties, isLoading]);
 
 
   const scroll = (direction: 'left' | 'right') => {
@@ -75,28 +76,37 @@ export function PropertyScroll({ title, properties }: PropertyScrollProps) {
         onScroll={checkScroll}
         className="flex gap-3 overflow-x-auto scrollbar-hide scroll-smooth pb-4 snap-x snap-mandatory"
       >
-        {properties.map((property) => (
-          <PropertyCard key={property.id} property={property} />
-        ))}
+        {isLoading ? (
+          // Render Skeletons matching the card count
+          Array.from({ length: 8 }).map((_, i) => (
+            <PropertySkeleton key={`skeleton-${i}`} />
+          ))
+        ) : (
+          <>
+            {properties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
 
-        {/* See All Card - Refined proportions to match property cards */}
-        <div className="shrink-0 snap-start
-          w-[calc(50%-6px)] 
-          min-[744px]:w-[calc(33.333%-8px)] 
-          min-[950px]:w-[calc(25%-9px)] 
-          min-[1128px]:w-[calc(20%-9.6px)] 
-          min-[1440px]:w-[calc(16.666%-10px)] 
-          min-[1640px]:w-[calc(14.285%-10.3px)]">
-          <div className="w-full aspect-[250/238] border border-neutral-200 rounded-[12px] flex flex-col items-center justify-center gap-8 cursor-pointer transition-all active:scale-95 group/seeall hover:bg-neutral-50/70">
-            <div className="relative w-20 h-20">showLeftArrow
-              {/* Stacked Images Effect */}
-              <div className="absolute top-0 right-0 w-12 h-12 rounded-lg overflow-hidden border-2 border-white shadow-md z-1 translate-x-2 -translate-y-2 rotate-6 bg-neutral-200" />
-              <div className="absolute top-0 left-0 w-12 h-12 rounded-lg overflow-hidden border-2 border-white shadow-md z-2 -translate-x-3 translate-y-1 -rotate-12 bg-neutral-300" />
-              <div className="absolute inset-0 m-auto w-12 h-12 rounded-lg overflow-hidden border-2 border-white shadow-xl z-3 bg-neutral-400" />
+            {/* See All Card - Refined proportions to match property cards */}
+            <div className="shrink-0 snap-start
+              w-[calc(50%-6px)] 
+              min-[744px]:w-[calc(33.333%-8px)] 
+              min-[950px]:w-[calc(25%-9px)] 
+              min-[1128px]:w-[calc(20%-9.6px)] 
+              min-[1440px]:w-[calc(16.666%-10px)] 
+              min-[1640px]:w-[calc(14.285%-10.3px)]">
+              <div className="w-full aspect-[250/238] border border-neutral-200 rounded-[12px] flex flex-col items-center justify-center gap-8 cursor-pointer transition-all active:scale-95 group/seeall hover:bg-neutral-50/70">
+                <div className="relative w-20 h-20">showLeftArrow
+                  {/* Stacked Images Effect */}
+                  <div className="absolute top-0 right-0 w-12 h-12 rounded-lg overflow-hidden border-2 border-white shadow-md z-1 translate-x-2 -translate-y-2 rotate-6 bg-neutral-200" />
+                  <div className="absolute top-0 left-0 w-12 h-12 rounded-lg overflow-hidden border-2 border-white shadow-md z-2 -translate-x-3 translate-y-1 -rotate-12 bg-neutral-300" />
+                  <div className="absolute inset-0 m-auto w-12 h-12 rounded-lg overflow-hidden border-2 border-white shadow-xl z-3 bg-neutral-400" />
+                </div>
+                <span className="text-[14px] font-bold text-neutral-900 group-hover/seeall:underline">See all</span>
+              </div>
             </div>
-            <span className="text-[14px] font-bold text-neutral-900 group-hover/seeall:underline">See all</span>
-          </div>
-        </div>
+          </>
+        )}
       </div>
 
     </div>

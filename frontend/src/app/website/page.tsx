@@ -12,6 +12,15 @@ export default function WebsitePage() {
   const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [isHostIntent, setIsHostIntent] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate initial loading for components
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -87,16 +96,19 @@ export default function WebsitePage() {
           <PropertyScroll
             title="Stay in North Goa"
             properties={northGoaProperties}
+            isLoading={isLoading}
           />
 
           <PropertyScroll
             title="Popular homes in Udaipur"
             properties={udaipurProperties}
+            isLoading={isLoading}
           />
 
           <PropertyScroll
             title="Available next month in South Goa"
             properties={southGoaProperties}
+            isLoading={isLoading}
           />
         </div>
 
